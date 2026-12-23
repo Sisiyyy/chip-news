@@ -534,12 +534,12 @@ class Reports(unittest.TestCase):
         self.assertEqual((r["c"], r["k"], r["t"], r["g"], r["tb"], r["e"]), ("dc", "gpu", "英伟达加速出货", 2, 1, 15))
         user = m.asked[0][2]
         self.assertIn("本周焦点：数据中心 GPU（", user)
+        self.assertNotIn("【上期核心判断】", user)
         self.assertTrue(user.index("【数据中心 GPU】") < user.index("【GPU 供应链】"))      # 各话题都在，最热的在前
         self.assertNotIn("NAND", user)                                                    # 和 GPU 无关的存储新闻不要
         md = (reports.SITE / "data" / r["f"]).read_text()
-        self.assertTrue(md.startswith("# GPU 周度研究报告_20261221\n"))
-        self.assertIn("> 时间窗口：2026 年 12 月", md)
-        self.assertIn("｜本周焦点：数据中心 GPU｜依据：15 条报道", md)
+        self.assertTrue(md.startswith("# GPU 周度研究报告_20261221\n\n## 执行摘要\n"))           # 标题下面直接是正文，没有说明段
+        self.assertTrue(md.rstrip().endswith("的公开报道生成。"))
         self.assertIn('quadrantChart\n    title 关注度与确定性\n    x-axis "确定性低" --> "确定性高"', md)      # 中文补上双引号 Mermaid 才能画；象限图标题例外
         self.assertIn('    "数据中心 GPU": [0.7, 0.9]', md)
         self.assertIn("    A[份额达 40%] --> B[出货 12 万片]\n```", md)                      # 合格的图原样保留
@@ -547,17 +547,23 @@ class Reports(unittest.TestCase):
             self.assertNotIn(gone, md)                                                    # 有无依据数字、语法不对、没写完的图都去掉
         self.assertEqual(md.count("```"), 4)
         self.assertIn("## 三、关键数据\n只收有依据的数字。", md)
-        self.assertIn("不构成投资建议", md)
+        self.assertIn("引用越界的编号要去掉。", md)
         for gone in ("555 亿", "88 万片", "[99]", "[3]"):                     # 无依据的句子和表格行删掉；越界和随之删掉的引用不留
             self.assertNotIn(gone, md)
-        self.assertIn("| 数据中心 GPU | 出货 12 万片 [1] |", md)
+        self.assertIn("| 数据中心 GPU | 出货 12 万片<sup>[1]</sup> |", md)                      # 引用编号是上标
+        self.assertIn("份额达 40%<sup>[1][2]</sup>。", md)
         self.assertRegex(md, r"\[1\] 英伟达 GPU 消息 \d+（2026-12-2\d，2 家报道）：\[媒体甲\]\(https://a\.com/\d+\)")
         self.assertEqual((r["s"], r["p"]), ("本期 GPU 出货增长，份额达 40%。", ["份额达 40%"]))
         self.assertEqual(m.cfg["timeout"], common.load(common.CONFIG / "settings.json")["timeout"])    # 放宽的超时用完就还原
         self.assertEqual([x["id"] for x in reports.index()], [r["id"]])
-        # 每周一份
+        # 每周一份；下一份会拿到上期的判断，用来说明是强化、维持还是修正
         for days, want in ((1, False), (6, False), (7, True)):
             self.assertEqual(reports.due(self.st, T + dt.timedelta(days=days)), want, days)
+        for e in self.st["events"].values():                                              # 下一周的稿件
+            e["first"], e["last"] = (common.iso(common.from_iso(e[k]) + dt.timedelta(days=7)) for k in ("first", "last"))
+        m2 = FakeLLM(self.answer)
+        reports.make(self.st, m2, T + dt.timedelta(days=7))
+        self.assertIn("【上期核心判断】2026 年 12 月 21 日：英伟达加速出货\n- 份额达 40%", m2.asked[0][2])
 
     def test_bar_chart_starts_at_zero(self):
         out = reports._quote('xychart-beta\n    title 需求\n    x-axis [2026年, 2027年]\n    y-axis 万片\n    bar [120.4, 323.2]')

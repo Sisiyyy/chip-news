@@ -170,7 +170,6 @@ h1,.lead h3,.sheet h2{text-wrap:balance}
 .rp li{position:relative;padding-left:20px;line-height:1.6}
 .rp li::before{content:"";position:absolute;left:2px;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--cu)}
 .rf{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-.rf small{color:var(--mute);font-size:13.5px;flex:1 1 220px}
 .dl{display:inline-flex;align-items:center;gap:8px;background:var(--field);color:#fff;border-radius:999px;padding:10px 20px;min-height:44px;font-size:15px}
 .dl:hover{background:var(--act)}
 .dl .ic,.dls .ic{width:18px;height:18px}

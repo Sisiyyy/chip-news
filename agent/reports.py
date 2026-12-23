@@ -1,4 +1,5 @@
-"""第 5 步 GPU 周度研究报告：每周一份，汇总一周的 GPU 动态，并深入写本周最热的一个话题（Markdown）。
+"""第 5 步 GPU 周度研究报告：每周一份。以本周最热的 GPU 话题为焦点做研究（问题、框架、机制、情景、主体影响），
+其余话题写成“信号—含义—判断”，新闻只当证据用，不逐条复述（Markdown）。
 
 只研究 GPU：材料只取 GPU 相关的稿件；存储、封装、政策等赛道的稿件，要编辑写明了对 GPU 的影响或涉及 GPU 厂商才收。
 
@@ -55,27 +56,33 @@ _REPORT_STYLE = f"""写作要求：
 - 涉及两岸、领土和选举的表述保持中性，只转述各方说法；台湾的官方机构写作“台湾方面”。
 - {_DATA_RULE}"""
 
-SYSTEM = f"""你是 GPU 行业的资深研究员。输入是本周 GPU 相关的新闻稿件，按话题分组，每条带编号 [n]；输入还指明了本周焦点话题。请写一份中文 GPU 周度研究报告，输出：
-- title：本周核心判断，一句话，不超过 32 个字。
-- summary：120 到 200 字的执行摘要，用最关键的数字说明本周变化和判断，网站会单独显示。
-- points：3 到 5 条核心结论，每条一句，含关键数字或型号。
+SYSTEM = f"""你是 GPU 行业的资深研究员，为 GPU 行业的专业读者写周度研究报告。输入是本周 GPU 相关的新闻稿件（按话题分组，每条带编号 [n]）、本周焦点话题，以及上期报告的核心判断（如有）。
+这是研究报告，不是新闻汇总：要提出问题、给出判断并论证。新闻是证据，用来支撑或修正判断；不要逐条复述新闻，同一事实只在最能说明问题的地方出现一次。
+输出：
+- title：本周最重要的研究判断，一句话，不超过 32 个字。
+- summary：120 到 200 字，写结论和最关键的依据，网站会单独显示。
+- points：3 到 5 条核心结论，每条一句，是判断而不是新闻，含关键数字。
 - body：Markdown 正文。不写一级标题，不写参考来源（程序附上）。结构：
   ## 执行摘要
-  核心结论的展开（编号列表，每条两三句，带数字）；一张判断表，列为：细分方向、本周变化、关注度、确定性、判断；细分方向按输入的话题分，关注度、确定性用“高、中高、中、中低、低”。表后紧跟一张象限图。
-  ## 一、本周焦点
-  深入写焦点话题，3 到 5 个小节，标题形如“### 1. …”。每节先一段高密度要点；规格、产能、价格、时间表、份额等能并列的信息，一律整理成表格。
-  ## 二、分领域动态
-  按输入的话题顺序，每个话题一个小节（### 话题名），焦点话题不重复写。每节几条高密度要点，能整理成表格的就用表格。没有稿件的话题不写。
-  ## 三、产业链传导
-  一张流程图，画出本期变化沿 GPU 产业链（设计、代工、HBM、先进封装、服务器整机、云与终端客户）怎样传导；再一张表，列为：环节、涉及企业、影响方向、影响程度。影响方向写“利好、利空、中性、不确定”之一，影响程度写“高、中、低”之一。
-  ## 四、关键数据
+  编号列出核心结论，每条写清“判断、依据、对 GPU 的影响”。然后一张判断表，列为：细分方向、核心判断、综合优先级、确定性、上限、判断依据。综合优先级指是否值得深入研究跟踪，确定性指趋势和商业模式的确定程度，上限指该方向对 GPU 产业价值的上限，都用“高、中高、中、中低、低”。表后紧跟一张象限图，横轴确定性，纵轴综合优先级。
+  ## 一、研究问题与框架
+  提出本周焦点下 2 到 3 个关键研究问题，说明用什么框架回答（供需、价值链、竞争格局、情景分析等），不超过两段。
+  ## 二、焦点研究
+  围绕研究问题展开 3 到 5 个小节，标题形如“### 1. …”，写成论证而不是新闻。可以包括：
+  - 机制：变化通过什么路径影响 GPU 的需求、供给、价格和竞争；
+  - 定量拆解：用输入里的数字做对比表，说明规模、份额、产能、价格之间的关系；
+  - 情景：基准、乐观、悲观三种情景各自的触发条件，以及对 GPU 出货、价格、格局的影响方向和程度，用表格；
+  - 主体影响：英伟达、AMD、国产 GPU 厂商、云厂商、服务器厂商、上游供应链各自受到的影响和可能的应对，用表格。
+  ## 三、产业链结构性变化
+  一张流程图画出传导路径；一张表，列为：环节、结构性变化、议价力或价值量变化、判断。
+  ## 四、其他方向的研究要点
+  焦点以外的话题写成一张表，列为：方向、信号、含义、判断；每个话题 2 到 3 行，不罗列新闻。
+  ## 五、关键数据
   一张表，列为：指标、数值、口径或说明；只收输入里明确给出的数字。有 3 个以上同口径、可比较的数字时，再画一张柱状图。
-  ## 五、时间线
-  一张时间线图，列本周已发生和接下来待发生的关键节点。
-  ## 六、趋势判断
-  分需求、供给、价格、竞争格局四个小节，每节写判断、依据和要观察的信号。
+  ## 六、趋势判断与研究结论
+  分需求、供给、价格、竞争格局四个小节，每节写判断、核心逻辑和证伪条件（出现什么信号说明判断错了）。有上期判断时，说明本周是强化、维持还是修正。
   ## 七、风险与跟踪清单
-  一张表，列为：事项、当前状态、观察节点、影响。
+  一张表，列为：事项、当前状态、观察节点、影响；再画一张时间线图，列接下来的关键节点。
 - 图表用 Mermaid 代码块，只用下面四种，严格照格式。图里的文字不要用双引号、方括号、圆括号、冒号和分号；流程图的节点编号只用一个大写字母。
   象限图（坐标在 0 到 1 之间，和判断表一致）：
   ```mermaid
@@ -111,10 +118,16 @@ SYSTEM = f"""你是 GPU 行业的资深研究员。输入是本周 GPU 相关的
       12月18日 : 事件甲
       12月21日 : 事件乙
   ```
+- 可以运用行业常识解释机制、技术原理和产业结构；具体事实、数字、日期和公司动态只能来自输入，输入里没有的最新情况不写，拿不准的常识不写。
 - 依据编号写在段落或表格行末尾，如 [3][7]，不必每句都标。
 - 只研究 GPU：每部分都落到 GPU 的需求、供给、性能、价格和竞争上，与 GPU 无关的芯片话题不展开。
-- 正文 5000 到 8000 字，不含图表代码。
+- 正文 6000 到 9000 字，不含图表代码。
 {_REPORT_STYLE}"""
+
+
+def md_date(s: str) -> str:
+    d = from_iso(s).astimezone(BJT)
+    return f"{d.year} 年 {d.month} 月 {d.day} 日"
 
 
 def _dir():
@@ -318,10 +331,14 @@ def make(state: dict, llm, t: dt.datetime) -> dict | None:
     first, last = min(e["first"] for e in evs), max(e["last"] for e in evs)
     a, z = from_iso(first).astimezone(BJT), from_iso(last).astimezone(BJT)
     span = f"{a.year} 年 {a.month} 月 {a.day} 日至" + (f" {z.month} 月 {z.day} 日" if z.year == a.year else f" {z.year} 年 {z.month} 月 {z.day} 日")
+    date = t.astimezone(BJT)
+    rid = f"{date:%Y%m%d}-week"
+    prev = next((x for x in index() if x["id"] != rid), None)
+    last = f"【上期核心判断】{md_date(prev['d'])}：{prev['t']}\n" + "\n".join("- " + p for p in prev.get("p", [])) + "\n\n" if prev else ""
     user = (f"当前时间（北京）：{t.astimezone(BJT):%Y-%m-%d %H:%M}\n时间范围：{span}\n本周焦点：{name}（{scope}）\n"
-            f"话题顺序：{'、'.join(TOPIC[k][1] for k, _ in groups)}\n\n【稿件】\n{text}")
+            f"话题顺序：{'、'.join(TOPIC[k][1] for k, _ in groups)}\n\n{last}【稿件】\n{text}")
     old = llm.cfg.get("timeout")
-    llm.cfg["timeout"] = max(old or 0, 900)             # 长报告要写几分钟，单独放宽
+    llm.cfg["timeout"] = max(old or 0, 1500)            # 研究报告要想、要写十来分钟，单独放宽
     try:
         r = llm.ask(f"GPU 周度研究报告 {len(evs)} 条", SYSTEM, user, SCHEMA, llm.cfg["effort"].get("report", "medium"), 32000)
     finally:
@@ -331,22 +348,19 @@ def make(state: dict, llm, t: dt.datetime) -> dict | None:
     days = {d.day for e in evs for x in (e["first"], e["last"]) for d in (from_iso(x), from_iso(x).astimezone(BJT), from_iso(x) - dt.timedelta(days=1))}
     body, charts, bad_charts = _charts(r["body"], source, days, t.year)
     body, dropped = _check(body, source, days, t.year)
-    body = re.sub(r"\x00(\d+)\x00", lambda m: charts[int(m.group(1))], body)
     clean = lambda s: num.drop_sentences(s, b) if (b := num.unsupported(re.sub(r"\[\d+\]", "", s), source, days, t.year)) else s
     nocite = lambda s: _tidy(re.sub(r"\s*\[\d+\]", "", s))       # 网站上的摘要不带引用编号
     summary = clean(nocite(r["summary"]))
     points = [x for p in r["points"] if (x := clean(nocite(p)))]
     valid = lambda m: m.group(0) if 1 <= int(m.group(1)) <= len(evs) else ""
-    body = re.sub(r"\[(\d+)\]", valid, body)                 # 编号超出范围的引用去掉
+    body = re.sub(r"\s*\[(\d+)\]", valid, body)                 # 编号超出范围的引用去掉（图表还在占位符里，不会误伤）
     used = sorted({int(n) for n in re.findall(r"\[(\d+)\]", body)})
-    date = t.astimezone(BJT)
+    body = re.sub(r"\s*((?:\[\d+\])+)", r"<sup>\1</sup>", body)    # 引用编号改成上标
+    body = re.sub(r"\x00(\d+)\x00", lambda m: charts[int(m.group(1))], body)
     base = (os.environ.get("CHIP_SITE_URL") or "").rstrip("/")
     title = nocite(r["title"]).rstrip("。")
-    md = "\n\n".join([f"# GPU 周度研究报告_{date:%Y%m%d}",
-                      f"> 时间窗口：{span}｜本周焦点：{name}｜依据：{len(evs)} 条报道\n>\n> **核心判断：{title}**\n>\n"
-                      "> AI 生成，数字已与原始报道核对；仅供研究参考，不构成投资建议。图表为 Mermaid 格式，Typora、Obsidian、GitHub 等可直接显示。",
-                      body, _refs(evs, used, base + "/" if base else "")]) + "\n"
-    rid = f"{date:%Y%m%d}-week"
+    md = "\n\n".join([f"# GPU 周度研究报告_{date:%Y%m%d}", body, _refs(evs, used, base + "/" if base else ""),
+                      f"本报告由 AI 根据 {span}的公开报道生成。"]) + "\n"
     _dir().mkdir(parents=True, exist_ok=True)
     (_dir() / f"{rid}.md").write_text(md, encoding="utf-8")
     words = len(re.sub(r"```mermaid.*?```", "", body, flags=re.S))

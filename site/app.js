@@ -85,7 +85,7 @@ function reports(list) {
   const dl = (r, cls) => `<a class="${cls}" href="data/${esc(r.f)}" download="${esc(r.dl)}">${ic("download")}<span>${cls === "dl" ? "下载完整版（Markdown）" : "下载"}</span></a>`;
   $("#reps").innerHTML = `<article class="rp"><p class="lk">${bd(a.k)}<span>GPU 周度研究报告　${esc(md(a.d))}　本周焦点：${esc(a.n)}</span></p>
       <h3>${esc(a.t)}</h3><p class="s">${esc(a.s)}</p>${(a.p || []).length ? `<ul>${a.p.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
-      <div class="rf">${dl(a, "dl")}<small>依据 ${a.e} 条报道 · ${a.tb || 0} 张表 · ${a.g || 0} 张图 · 正文约 ${Math.max(1, Math.round(a.w / 1000))} 千字。AI 生成，不构成投资建议。</small></div></article>` +
+      <div class="rf">${dl(a, "dl")}</div></article>` +
     (rest.length ? `<div class="past"><h3>往期报告</h3>${rest.slice(0, 8).map(r => `<div class="pr">${bd(r.k, 1)}<p><b>${esc(md(r.d))}　本周焦点：${esc(r.n)}</b>${esc(r.t)}</p>${dl(r, "dls")}</div>`).join("")}</div>` : "");
   $("#reps").classList.toggle("one", !rest.length);      // 还没有往期时，本期卡片占满一行
   $("#rep").hidden = false;

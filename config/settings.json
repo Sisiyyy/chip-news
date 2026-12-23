@@ -2,7 +2,7 @@
  "note": "backend：auto 自动选择 / claude-cli 用已登录的 Claude Code 订阅 / api 用 ANTHROPIC_API_KEY / none 不用模型。换更便宜的模型只需改 model，例如 claude-sonnet-5-5、claude-haiku-5-5。",
  "backend": "auto",
  "model": "claude-opus-5-5",
- "effort": {"triage": "low", "write": "low", "brief": "low", "digest": "medium", "report": "medium"},
+ "effort": {"triage": "low", "write": "low", "brief": "low", "digest": "medium", "report": "high"},
  "parallel": 4,
  "timeout": 420,
  "budget_usd_per_run": 6,
