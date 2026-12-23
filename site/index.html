@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>芯闻速递</title>
+<meta name="claude:search" content="中文芯片行业新闻网站，重点报道 GPU 与 AI 算力。汇总全球两百多个媒体、企业和政府信源，把同一件事的多语种报道合并成一条中文稿，附要点、解读和全部原文链接。首屏是一张 GPU 封装平面图样式的热力图，点击任一区块即可查看该赛道的新闻，也可按公司、地区、时间筛选或搜索。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="美参议院通过芯片出口管制法案，众议院将表决。美国从立法、实体清单到芯片追踪规则收紧对华先进芯片管制，英伟达的海外云客户成为审查焦点。与此同时，AI 需求使内存供应保持紧张，存储、硅晶圆和封装基板厂商相继扩产或提价。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="芯闻速递：全球芯片与 GPU 新闻">
+<meta property="og:description" content="美参议院通过芯片出口管制法案，众议院将表决。美国从立法、实体清单到芯片追踪规则收紧对华先进芯片管制，英伟达的海外云客户成为审查焦点。与此同时，AI 需求使内存供应保持紧张，存储、硅晶圆和封装基板厂商相继扩产或提价。">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14171a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="芯闻速递" href="feed.xml">
+<link rel="preload" href="fonts/mast.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#all">跳到全部新闻</a>
+
+<header class="rule"><div class="mast wrap">
+  <a class="name" href="#home">芯闻速递</a>
+  <p class="tag">全球芯片与 GPU 新闻</p>
+  <nav class="scroll" aria-label="栏目">
+    <a href="#top">头条</a><a href="#gpu">GPU 专区</a><a href="#all">全部新闻</a><a href="#src">信源</a>
+  </nav>
+</div></header>
+
+<main id="home">
+  <section class="hero wrap" aria-label="导读">
+    <div class="head">
+      <p class="when" id="when">正在载入最新一期…</p>
+      <h1 id="hl"></h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <div class="chip">
+      <div class="cap">
+        <h2>过去 24 小时，哪里最热</h2>
+        <p id="scale" class="scale" aria-hidden="true"></p>
+      </div>
+      <div class="pkg" id="pkg"></div>
+      <p class="note" id="heatnote"></p>
+    </div>
+    <div class="brief">
+      <ul id="bul"></ul>
+      <div class="acts"><button type="button" id="copyday">复制导读</button><span id="days"></span></div>
+    </div>
+  </section>
+
+  <section id="top" class="wrap sec">
+    <h2>头条</h2>
+    <div class="tops" id="tops"></div>
+  </section>
+
+  <section class="field" id="band" hidden>
+    <div class="wrap two">
+      <div id="watchbox"><h2>接下来关注</h2><ul id="watch"></ul></div>
+      <div><h2>近三天谁在新闻里</h2><p class="sub">按提到该公司的报道篇数排列，点击可筛选</p><div id="cobars"></div></div>
+    </div>
+  </section>
+
+  <section id="gpu" class="wrap sec">
+    <h2>GPU 专区</h2>
+    <p class="intro" id="gpuline"></p>
+    <div class="zones" id="zones"></div>
+  </section>
+
+  <section id="all" class="wrap sec">
+    <h2>全部新闻</h2>
+    <div class="feed">
+      <div class="side"><div id="tracks" class="tracks" role="group" aria-label="按赛道筛选"></div></div>
+      <div class="main">
+        <form class="bar" id="bar" role="search">
+          <input id="q" type="search" placeholder="搜索标题、公司、型号" aria-label="搜索" autocomplete="off">
+          <select id="co" aria-label="公司"></select>
+          <select id="rg" aria-label="信源地区"></select>
+          <select id="hr" aria-label="时间范围"><option value="24">近 24 小时</option><option value="72">近 3 天</option><option value="999" selected>全部时间</option></select>
+          <label class="ck"><input type="checkbox" id="big"><span>只看要闻</span></label>
+          <label class="ck"><input type="checkbox" id="norum"><span>不看传闻</span></label>
+        </form>
+        <p class="count" id="count" aria-live="polite"></p>
+        <div id="list"></div>
+        <button type="button" id="more" class="more" hidden>显示更多</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="src" class="wrap sec">
+    <h2>信源与编辑方法</h2>
+    <dl class="stat" id="stat"></dl>
+    <div class="how">
+      <p><b>怎么来的。</b>程序定时读取公开的 RSS、官方公告和媒体网站的公开列表页，把说同一件事的多语种报道合并为一条，再由 AI 模型<span id="model"></span>写成中文。发生时间、报道家数、原文链接由程序从原始数据算出，不经模型改写；稿件里的数字会逐一与原文比对，对不上的重写或删去。</p>
+      <p><b>怎么看可信度。</b>“官方信源”指企业公告、监管文件或新闻稿；“单一信源”指目前只有一家媒体报道；“传闻”指消息来自爆料或匿名人士，未经证实。报道家数多只说明受关注，不等于已被证实。</p>
+      <p><b>请留意。</b>中文标题、摘要、要点和解读由 AI 生成，可能有误，引用前请核对原文。本站不构成投资建议。新闻版权归各媒体所有，本站只展示标题、自写摘要和原文链接。</p>
+    </div>
+    <p id="gap" class="gap"></p>
+    <details id="srcd"><summary>查看全部信源</summary><div class="scroll"><table class="stack"><thead><tr><th>信源</th><th>地区</th><th>语言</th><th>类型</th><th>上次抓取</th><th>近三天入选</th></tr></thead><tbody id="srct"></tbody></table></div></details>
+  </section>
+</main>
+
+<footer class="wrap foot"><p>芯闻速递 · AI 编辑，以原文为准<span id="rss"> · <a href="feed.xml">RSS 订阅</a></span></p></footer>
+
+<button type="button" id="fresh" class="fresh" hidden>有新内容，点此刷新</button>
+<div id="shade" class="shade" hidden></div>
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="st" tabindex="-1" hidden></div>
+<noscript><p class="wrap">本站需要启用 JavaScript 才能显示新闻，也可以直接订阅 <a href="feed.xml">RSS</a>。</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>

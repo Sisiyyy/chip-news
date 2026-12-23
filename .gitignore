@@ -1,0 +1,9 @@
+# 新闻库和生成的页面数据存在 data 分支，不进主分支
+state/
+site/data/
+site/feed.xml
+__pycache__/
+*.pyc
+.DS_Store
+.env
+*.log

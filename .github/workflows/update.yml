@@ -1,0 +1,82 @@
+name: 更新新闻
+
+on:
+  schedule:
+    - cron: "17 */2 * * *"     # 每 2 小时一次；想每小时一次就改成 "17 * * * *"，费用也会增加
+  workflow_dispatch:           # 也可以在 Actions 页面手动运行
+
+permissions: {}
+
+concurrency:
+  group: update                # 上一轮没跑完就排队，不同时写新闻库
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write          # 保存新闻库到 data 分支
+      pages: read
+    env:
+      BACKEND: ${{ secrets.ANTHROPIC_API_KEY != '' && 'api' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' && 'claude-cli' || 'none' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      - name: 取回新闻库
+        run: bash tools/state.sh restore
+
+      - name: 安装 Anthropic SDK
+        if: env.BACKEND == 'api'
+        run: pip install --quiet "anthropic>=2,<3"
+      - uses: actions/setup-node@v7
+        if: env.BACKEND == 'claude-cli'
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: 安装 Claude Code
+        if: env.BACKEND == 'claude-cli'
+        run: npm install --global --no-fund --no-audit @anthropic-ai/claude-code
+
+      - name: 采集、编辑、建站
+        id: news
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}      # 可选，没有就不读 X
+          CHIP_LLM_BACKEND: ${{ env.BACKEND }}
+          CHIP_LLM_MODEL: ${{ vars.CHIP_LLM_MODEL }}
+          CHIP_SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: python3 run.py
+
+      - name: 保存新闻库            # 上一步中途出错也保存，已经写好的稿子不用重复付费
+        if: ${{ !cancelled() && steps.news.conclusion != 'skipped' }}
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: bash tools/state.sh save
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

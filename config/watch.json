@@ -1,0 +1,2011 @@
+{
+ "note": "观察清单（watch contract）。改这里就能增减关注的公司、赛道和入选标准，不用动代码。",
+ "name": "芯闻速递",
+ "tagline": "全球芯片与 GPU 新闻",
+ "lookback_hours": 72,
+ "keep_days": 7,
+ "tracks": [
+  {
+   "id": "gpu",
+   "name": "数据中心 GPU",
+   "scope": "英伟达、AMD、英特尔等面向数据中心的 GPU 与通用 AI 加速器：新品、路线图、出货、软件栈",
+   "gpu": true
+  },
+  {
+   "id": "cngpu",
+   "name": "国产 GPU 与 AI 芯片",
+   "scope": "摩尔线程、沐曦、壁仞、燧原、天数智芯、海光、寒武纪、华为昇腾、昆仑芯等中国厂商",
+   "gpu": true
+  },
+  {
+   "id": "asic",
+   "name": "自研 ASIC 与 TPU",
+   "scope": "谷歌 TPU、亚马逊 Trainium、微软 Maia、Meta MTIA、OpenAI 等自研芯片，以及博通、Marvell 等定制芯片业务",
+   "gpu": true
+  },
+  {
+   "id": "gaming",
+   "name": "游戏显卡与消费 GPU",
+   "scope": "GeForce、Radeon、Arc 等显卡：发布、价格、驱动、评测、供货",
+   "gpu": true
+  },
+  {
+   "id": "cloud",
+   "name": "算力与数据中心",
+   "scope": "GPU 云、算力租赁价格、AI 数据中心建设、服务器、供电与散热",
+   "gpu": true
+  },
+  {
+   "id": "memory",
+   "name": "存储与 HBM",
+   "scope": "HBM、DRAM、NAND、SSD：技术、价格、扩产、供需",
+   "gpu": false
+  },
+  {
+   "id": "link",
+   "name": "互联与光通信",
+   "scope": "NVLink、交换芯片、光模块、CPO、硅光、以太网、高速互联",
+   "gpu": false
+  },
+  {
+   "id": "packaging",
+   "name": "先进封装",
+   "scope": "CoWoS、SoIC、EMIB、玻璃基板、载板、封测厂",
+   "gpu": false
+  },
+  {
+   "id": "foundry",
+   "name": "晶圆制造",
+   "scope": "台积电、三星、英特尔代工、中芯国际等：制程、产能、良率、建厂、代工价格",
+   "gpu": false
+  },
+  {
+   "id": "equipment",
+   "name": "设备与材料",
+   "scope": "光刻、刻蚀、薄膜、量测、测试设备，光刻胶、硅片、特气等材料",
+   "gpu": false
+  },
+  {
+   "id": "eda",
+   "name": "设计、EDA 与 IP",
+   "scope": "EDA 工具、IP 授权、Arm、RISC-V、芯粒标准、IC 设计服务",
+   "gpu": false
+  },
+  {
+   "id": "cpu",
+   "name": "CPU、终端与汽车芯片",
+   "scope": "PC/服务器 CPU、手机 SoC、车规、模拟、功率、传感器等其他芯片",
+   "gpu": false
+  },
+  {
+   "id": "policy",
+   "name": "政策与出口管制",
+   "scope": "出口管制、制裁、关税、补贴、反垄断、诉讼与国际博弈",
+   "gpu": false
+  },
+  {
+   "id": "capital",
+   "name": "财报与资本",
+   "scope": "财报、指引、股价大幅波动、并购、融资、IPO、人事",
+   "gpu": false
+  },
+  {
+   "id": "research",
+   "name": "论文与技术",
+   "scope": "学术论文、新器件、新材料、架构研究、标准",
+   "gpu": false
+  }
+ ],
+ "importance": {
+  "5": "改变行业格局：重大出口管制立法或制裁、龙头旗舰芯片正式发布、百亿美元级并购或订单、龙头财报严重偏离预期、重大供应中断",
+  "4": "重大进展：新一代产品或制程节点、数十亿美元投资或合同、关键价格或产能变化、重要监管行动、头部公司高层变动",
+  "3": "值得关注：明确的产品更新、量产与认证进展、中型融资并购、可靠的供应链消息、有数据的市场研究",
+  "2": "常规动态：一般合作、小版本更新、单一产品上市或评测、个股评论",
+  "1": "边缘信息：信息量小或与芯片关系弱"
+ },
+ "companies": {
+  "nvidia": {
+   "zh": "英伟达",
+   "en": "NVIDIA",
+   "region": "US",
+   "group": "gpu",
+   "pure": true,
+   "alias": [
+    "nvidia",
+    "nvda",
+    "英伟达",
+    "辉达",
+    "エヌビディア",
+    "엔비디아",
+    "黄仁勋",
+    "jensen huang",
+    "젠슨 황",
+    "젠슨황",
+    "geforce",
+    "nvlink",
+    "cuda",
+    "dgx"
+   ]
+  },
+  "amd": {
+   "zh": "AMD",
+   "en": "AMD",
+   "region": "US",
+   "group": "gpu",
+   "pure": true,
+   "alias": [
+    "=AMD",
+    "超威",
+    "radeon",
+    "ryzen",
+    "epyc",
+    "苏姿丰",
+    "lisa su",
+    "리사 수",
+    "xilinx",
+    "=ROCm"
+   ]
+  },
+  "intel": {
+   "zh": "英特尔",
+   "en": "Intel",
+   "region": "US",
+   "group": "gpu",
+   "pure": true,
+   "alias": [
+    "=Intel",
+    "=INTC",
+    "=INTEL",
+    "英特尔",
+    "インテル",
+    "인텔",
+    "陈立武",
+    "lip-bu tan",
+    "xeon",
+    "core ultra"
+   ]
+  },
+  "qualcomm": {
+   "zh": "高通",
+   "en": "Qualcomm",
+   "region": "US",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "qualcomm",
+    "高通",
+    "クアルコム",
+    "퀄컴",
+    "snapdragon",
+    "骁龙"
+   ]
+  },
+  "broadcom": {
+   "zh": "博通",
+   "en": "Broadcom",
+   "region": "US",
+   "group": "network",
+   "pure": true,
+   "alias": [
+    "broadcom",
+    "博通",
+    "ブロードコム",
+    "브로드컴",
+    "=AVGO"
+   ]
+  },
+  "marvell": {
+   "zh": "Marvell",
+   "en": "Marvell",
+   "region": "US",
+   "group": "network",
+   "pure": true,
+   "alias": [
+    "marvell",
+    "美满电子",
+    "迈威尔",
+    "マーベル・テクノロジー",
+    "마벨"
+   ]
+  },
+  "google": {
+   "zh": "谷歌",
+   "en": "Google",
+   "region": "US",
+   "group": "cloud",
+   "pure": false,
+   "alias": [
+    "google",
+    "谷歌",
+    "alphabet",
+    "グーグル",
+    "구글"
+   ]
+  },
+  "amazon": {
+   "zh": "亚马逊",
+   "en": "Amazon",
+   "region": "US",
+   "group": "cloud",
+   "pure": false,
+   "alias": [
+    "amazon",
+    "=AWS",
+    "亚马逊",
+    "アマゾン",
+    "아마존",
+    "trainium",
+    "annapurna labs"
+   ]
+  },
+  "microsoft": {
+   "zh": "微软",
+   "en": "Microsoft",
+   "region": "US",
+   "group": "cloud",
+   "pure": false,
+   "alias": [
+    "microsoft",
+    "微软",
+    "マイクロソフト",
+    "마이크로소프트",
+    "azure"
+   ]
+  },
+  "meta": {
+   "zh": "Meta",
+   "en": "Meta",
+   "region": "US",
+   "group": "cloud",
+   "pure": false,
+   "alias": [
+    "=Meta",
+    "=MTIA",
+    "메타"
+   ]
+  },
+  "apple": {
+   "zh": "苹果",
+   "en": "Apple",
+   "region": "US",
+   "group": "cloud",
+   "pure": false,
+   "alias": [
+    "=Apple",
+    "苹果公司",
+    "苹果",
+    "アップル",
+    "애플"
+   ]
+  },
+  "tesla": {
+   "zh": "特斯拉",
+   "en": "Tesla",
+   "region": "US",
+   "group": "cloud",
+   "pure": false,
+   "alias": [
+    "tesla",
+    "特斯拉",
+    "テスラ",
+    "테슬라"
+   ]
+  },
+  "openai": {
+   "zh": "OpenAI",
+   "en": "OpenAI",
+   "region": "US",
+   "group": "cloud",
+   "pure": false,
+   "alias": [
+    "openai",
+    "오픈ai",
+    "オープンai"
+   ]
+  },
+  "anthropic": {
+   "zh": "Anthropic",
+   "en": "Anthropic",
+   "region": "US",
+   "group": "cloud",
+   "pure": false,
+   "alias": [
+    "anthropic",
+    "앤스로픽",
+    "앤트로픽"
+   ]
+  },
+  "xai": {
+   "zh": "xAI",
+   "en": "xAI",
+   "region": "US",
+   "group": "cloud",
+   "pure": false,
+   "alias": [
+    "=xAI",
+    "=SpaceXAI"
+   ]
+  },
+  "oracle": {
+   "zh": "甲骨文",
+   "en": "Oracle",
+   "region": "US",
+   "group": "cloud",
+   "pure": false,
+   "alias": [
+    "oracle",
+    "甲骨文",
+    "オラクル",
+    "오라클"
+   ]
+  },
+  "softbank": {
+   "zh": "软银",
+   "en": "SoftBank",
+   "region": "JP",
+   "group": "cloud",
+   "pure": false,
+   "alias": [
+    "softbank",
+    "软银",
+    "ソフトバンク",
+    "소프트뱅크",
+    "孙正义"
+   ]
+  },
+  "coreweave": {
+   "zh": "CoreWeave",
+   "en": "CoreWeave",
+   "region": "US",
+   "group": "cloud",
+   "pure": true,
+   "alias": [
+    "coreweave",
+    "=CRWV",
+    "코어위브"
+   ]
+  },
+  "nebius": {
+   "zh": "Nebius",
+   "en": "Nebius",
+   "region": "NL",
+   "group": "cloud",
+   "pure": true,
+   "alias": [
+    "nebius"
+   ]
+  },
+  "lambda": {
+   "zh": "Lambda",
+   "en": "Lambda",
+   "region": "US",
+   "group": "cloud",
+   "pure": false,
+   "alias": [
+    "lambda labs",
+    "=Lambda Inc"
+   ]
+  },
+  "crusoe": {
+   "zh": "Crusoe",
+   "en": "Crusoe",
+   "region": "US",
+   "group": "cloud",
+   "pure": false,
+   "alias": [
+    "crusoe"
+   ]
+  },
+  "megaspeed": {
+   "zh": "Megaspeed",
+   "en": "Megaspeed",
+   "region": "SG",
+   "group": "cloud",
+   "pure": true,
+   "alias": [
+    "megaspeed"
+   ]
+  },
+  "cerebras": {
+   "zh": "Cerebras",
+   "en": "Cerebras",
+   "region": "US",
+   "group": "gpu",
+   "pure": true,
+   "alias": [
+    "cerebras",
+    "セレブラス",
+    "세레브라스"
+   ]
+  },
+  "groq": {
+   "zh": "Groq",
+   "en": "Groq",
+   "region": "US",
+   "group": "gpu",
+   "pure": true,
+   "alias": [
+    "groq"
+   ]
+  },
+  "tenstorrent": {
+   "zh": "Tenstorrent",
+   "en": "Tenstorrent",
+   "region": "CA",
+   "group": "gpu",
+   "pure": true,
+   "alias": [
+    "tenstorrent",
+    "텐스토렌트"
+   ]
+  },
+  "sambanova": {
+   "zh": "SambaNova",
+   "en": "SambaNova",
+   "region": "US",
+   "group": "gpu",
+   "pure": true,
+   "alias": [
+    "sambanova"
+   ]
+  },
+  "dmatrix": {
+   "zh": "d-Matrix",
+   "en": "d-Matrix",
+   "region": "US",
+   "group": "gpu",
+   "pure": true,
+   "alias": [
+    "d-matrix"
+   ]
+  },
+  "etched": {
+   "zh": "Etched",
+   "en": "Etched",
+   "region": "US",
+   "group": "gpu",
+   "pure": false,
+   "alias": [
+    "=Etched"
+   ]
+  },
+  "rebellions": {
+   "zh": "Rebellions",
+   "en": "Rebellions",
+   "region": "KR",
+   "group": "gpu",
+   "pure": true,
+   "alias": [
+    "rebellions",
+    "리벨리온"
+   ]
+  },
+  "furiosa": {
+   "zh": "FuriosaAI",
+   "en": "FuriosaAI",
+   "region": "KR",
+   "group": "gpu",
+   "pure": true,
+   "alias": [
+    "furiosa",
+    "furiosaai",
+    "퓨리오사"
+   ]
+  },
+  "huawei": {
+   "zh": "华为",
+   "en": "Huawei",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": false,
+   "alias": [
+    "huawei",
+    "华为",
+    "昇腾",
+    "升腾",
+    "海思",
+    "hisilicon",
+    "麒麟芯片",
+    "ファーウェイ",
+    "화웨이"
+   ]
+  },
+  "moorethreads": {
+   "zh": "摩尔线程",
+   "en": "Moore Threads",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": true,
+   "alias": [
+    "moore threads",
+    "摩尔线程",
+    "무어스레드"
+   ]
+  },
+  "metax": {
+   "zh": "沐曦",
+   "en": "MetaX",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": true,
+   "alias": [
+    "metax",
+    "沐曦"
+   ]
+  },
+  "biren": {
+   "zh": "壁仞科技",
+   "en": "Biren",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": true,
+   "alias": [
+    "biren",
+    "壁仞"
+   ]
+  },
+  "enflame": {
+   "zh": "燧原科技",
+   "en": "Enflame",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": true,
+   "alias": [
+    "enflame",
+    "燧原"
+   ]
+  },
+  "iluvatar": {
+   "zh": "天数智芯",
+   "en": "Iluvatar CoreX",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": true,
+   "alias": [
+    "iluvatar",
+    "天数智芯"
+   ]
+  },
+  "hygon": {
+   "zh": "海光信息",
+   "en": "Hygon",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": true,
+   "alias": [
+    "hygon",
+    "海光信息",
+    "海光cpu",
+    "海光dcu"
+   ]
+  },
+  "cambricon": {
+   "zh": "寒武纪",
+   "en": "Cambricon",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": true,
+   "alias": [
+    "cambricon",
+    "寒武纪",
+    "캄브리콘",
+    "カンブリコン"
+   ]
+  },
+  "kunlunxin": {
+   "zh": "昆仑芯",
+   "en": "Kunlunxin",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": true,
+   "alias": [
+    "kunlunxin",
+    "昆仑芯"
+   ]
+  },
+  "thead": {
+   "zh": "平头哥",
+   "en": "T-Head",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": true,
+   "alias": [
+    "=T-Head",
+    "平头哥",
+    "倚天710",
+    "真武芯片"
+   ]
+  },
+  "lisuan": {
+   "zh": "砺算科技",
+   "en": "Lisuan",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": true,
+   "alias": [
+    "lisuan",
+    "砺算"
+   ]
+  },
+  "baidu": {
+   "zh": "百度",
+   "en": "Baidu",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": false,
+   "alias": [
+    "baidu",
+    "百度",
+    "바이두",
+    "バイドゥ"
+   ]
+  },
+  "alibaba": {
+   "zh": "阿里巴巴",
+   "en": "Alibaba",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": false,
+   "alias": [
+    "alibaba",
+    "阿里巴巴",
+    "阿里云",
+    "アリババ",
+    "알리바바"
+   ]
+  },
+  "tencent": {
+   "zh": "腾讯",
+   "en": "Tencent",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": false,
+   "alias": [
+    "tencent",
+    "腾讯",
+    "テンセント",
+    "텐센트"
+   ]
+  },
+  "bytedance": {
+   "zh": "字节跳动",
+   "en": "ByteDance",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": false,
+   "alias": [
+    "bytedance",
+    "字节跳动",
+    "바이트댄스",
+    "バイトダンス"
+   ]
+  },
+  "deepseek": {
+   "zh": "DeepSeek",
+   "en": "DeepSeek",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": false,
+   "alias": [
+    "deepseek",
+    "深度求索",
+    "딥시크",
+    "ディープシーク"
+   ]
+  },
+  "loongson": {
+   "zh": "龙芯中科",
+   "en": "Loongson",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": true,
+   "alias": [
+    "loongson",
+    "龙芯"
+   ]
+  },
+  "zhaoxin": {
+   "zh": "兆芯",
+   "en": "Zhaoxin",
+   "region": "CN",
+   "group": "cngpu",
+   "pure": true,
+   "alias": [
+    "zhaoxin",
+    "兆芯"
+   ]
+  },
+  "tsmc": {
+   "zh": "台积电",
+   "en": "TSMC",
+   "region": "TW",
+   "group": "foundry",
+   "pure": true,
+   "alias": [
+    "tsmc",
+    "台积电",
+    "台积",
+    "=TSM",
+    "魏哲家",
+    "대만 tsmc"
+   ]
+  },
+  "samsung": {
+   "zh": "三星",
+   "en": "Samsung",
+   "region": "KR",
+   "group": "memory",
+   "pure": false,
+   "alias": [
+    "samsung",
+    "三星",
+    "サムスン",
+    "삼성전자",
+    "삼성"
+   ]
+  },
+  "skhynix": {
+   "zh": "SK 海力士",
+   "en": "SK hynix",
+   "region": "KR",
+   "group": "memory",
+   "pure": true,
+   "alias": [
+    "sk hynix",
+    "sk-hynix",
+    "skhynix",
+    "海力士",
+    "ハイニックス",
+    "하이닉스",
+    "崔泰源"
+   ]
+  },
+  "micron": {
+   "zh": "美光",
+   "en": "Micron",
+   "region": "US",
+   "group": "memory",
+   "pure": true,
+   "alias": [
+    "micron",
+    "美光",
+    "マイクロン",
+    "마이크론"
+   ]
+  },
+  "kioxia": {
+   "zh": "铠侠",
+   "en": "Kioxia",
+   "region": "JP",
+   "group": "memory",
+   "pure": true,
+   "alias": [
+    "kioxia",
+    "铠侠",
+    "キオクシア",
+    "키옥시아"
+   ]
+  },
+  "sandisk": {
+   "zh": "闪迪",
+   "en": "SanDisk",
+   "region": "US",
+   "group": "memory",
+   "pure": true,
+   "alias": [
+    "sandisk",
+    "闪迪",
+    "晟碟",
+    "サンディスク",
+    "샌디스크"
+   ]
+  },
+  "wdc": {
+   "zh": "西部数据",
+   "en": "Western Digital",
+   "region": "US",
+   "group": "memory",
+   "pure": false,
+   "alias": [
+    "western digital",
+    "西部数据",
+    "威腾电子"
+   ]
+  },
+  "seagate": {
+   "zh": "希捷",
+   "en": "Seagate",
+   "region": "US",
+   "group": "memory",
+   "pure": false,
+   "alias": [
+    "seagate",
+    "希捷"
+   ]
+  },
+  "cxmt": {
+   "zh": "长鑫存储",
+   "en": "CXMT",
+   "region": "CN",
+   "group": "memory",
+   "pure": true,
+   "alias": [
+    "cxmt",
+    "长鑫",
+    "changxin memory",
+    "창신메모리"
+   ]
+  },
+  "ymtc": {
+   "zh": "长江存储",
+   "en": "YMTC",
+   "region": "CN",
+   "group": "memory",
+   "pure": true,
+   "alias": [
+    "ymtc",
+    "长江存储",
+    "yangtze memory",
+    "양쯔메모리"
+   ]
+  },
+  "nanya": {
+   "zh": "南亚科技",
+   "en": "Nanya",
+   "region": "TW",
+   "group": "memory",
+   "pure": true,
+   "alias": [
+    "nanya",
+    "南亚科"
+   ]
+  },
+  "winbond": {
+   "zh": "华邦电子",
+   "en": "Winbond",
+   "region": "TW",
+   "group": "memory",
+   "pure": true,
+   "alias": [
+    "winbond",
+    "华邦电"
+   ]
+  },
+  "phison": {
+   "zh": "群联电子",
+   "en": "Phison",
+   "region": "TW",
+   "group": "memory",
+   "pure": true,
+   "alias": [
+    "phison",
+    "群联"
+   ]
+  },
+  "gigadevice": {
+   "zh": "兆易创新",
+   "en": "GigaDevice",
+   "region": "CN",
+   "group": "memory",
+   "pure": true,
+   "alias": [
+    "gigadevice",
+    "兆易创新"
+   ]
+  },
+  "smic": {
+   "zh": "中芯国际",
+   "en": "SMIC",
+   "region": "CN",
+   "group": "foundry",
+   "pure": true,
+   "alias": [
+    "=SMIC",
+    "中芯国际"
+   ]
+  },
+  "huahong": {
+   "zh": "华虹半导体",
+   "en": "Hua Hong",
+   "region": "CN",
+   "group": "foundry",
+   "pure": true,
+   "alias": [
+    "hua hong",
+    "华虹"
+   ]
+  },
+  "nexchip": {
+   "zh": "晶合集成",
+   "en": "Nexchip",
+   "region": "CN",
+   "group": "foundry",
+   "pure": true,
+   "alias": [
+    "nexchip",
+    "晶合集成"
+   ]
+  },
+  "umc": {
+   "zh": "联电",
+   "en": "UMC",
+   "region": "TW",
+   "group": "foundry",
+   "pure": true,
+   "alias": [
+    "=UMC",
+    "联电",
+    "united microelectronics"
+   ]
+  },
+  "vis": {
+   "zh": "世界先进",
+   "en": "VIS",
+   "region": "TW",
+   "group": "foundry",
+   "pure": true,
+   "alias": [
+    "vanguard international semiconductor",
+    "世界先进"
+   ]
+  },
+  "psmc": {
+   "zh": "力积电",
+   "en": "PSMC",
+   "region": "TW",
+   "group": "foundry",
+   "pure": true,
+   "alias": [
+    "=PSMC",
+    "powerchip",
+    "力积电"
+   ]
+  },
+  "gf": {
+   "zh": "格芯",
+   "en": "GlobalFoundries",
+   "region": "US",
+   "group": "foundry",
+   "pure": true,
+   "alias": [
+    "globalfoundries",
+    "格芯",
+    "格罗方德"
+   ]
+  },
+  "tower": {
+   "zh": "高塔半导体",
+   "en": "Tower",
+   "region": "IL",
+   "group": "foundry",
+   "pure": true,
+   "alias": [
+    "tower semiconductor",
+    "高塔半导体"
+   ]
+  },
+  "rapidus": {
+   "zh": "Rapidus",
+   "en": "Rapidus",
+   "region": "JP",
+   "group": "foundry",
+   "pure": true,
+   "alias": [
+    "rapidus",
+    "ラピダス",
+    "라피더스"
+   ]
+  },
+  "asml": {
+   "zh": "阿斯麦",
+   "en": "ASML",
+   "region": "NL",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "asml",
+    "阿斯麦",
+    "艾司摩尔"
+   ]
+  },
+  "amat": {
+   "zh": "应用材料",
+   "en": "Applied Materials",
+   "region": "US",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "applied materials",
+    "应用材料",
+    "应材"
+   ]
+  },
+  "lam": {
+   "zh": "泛林集团",
+   "en": "Lam Research",
+   "region": "US",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "lam research",
+    "泛林",
+    "科林研发"
+   ]
+  },
+  "tel": {
+   "zh": "东京电子",
+   "en": "Tokyo Electron",
+   "region": "JP",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "tokyo electron",
+    "东京电子",
+    "东京威力科创",
+    "东京エレクトロン",
+    "도쿄일렉트론"
+   ]
+  },
+  "kla": {
+   "zh": "科磊",
+   "en": "KLA",
+   "region": "US",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "=KLA",
+    "科磊"
+   ]
+  },
+  "advantest": {
+   "zh": "爱德万测试",
+   "en": "Advantest",
+   "region": "JP",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "advantest",
+    "爱德万",
+    "アドバンテスト"
+   ]
+  },
+  "teradyne": {
+   "zh": "泰瑞达",
+   "en": "Teradyne",
+   "region": "US",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "teradyne",
+    "泰瑞达"
+   ]
+  },
+  "disco": {
+   "zh": "DISCO",
+   "en": "DISCO",
+   "region": "JP",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "=DISCO",
+    "ディスコ",
+    "迪思科"
+   ]
+  },
+  "screen": {
+   "zh": "SCREEN",
+   "en": "SCREEN",
+   "region": "JP",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "screen holdings",
+    "screenセミコンダクター",
+    "screenホールディングス"
+   ]
+  },
+  "hanmi": {
+   "zh": "韩美半导体",
+   "en": "Hanmi",
+   "region": "KR",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "hanmi semiconductor",
+    "韩美半导体",
+    "한미반도체"
+   ]
+  },
+  "naura": {
+   "zh": "北方华创",
+   "en": "NAURA",
+   "region": "CN",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "naura",
+    "北方华创"
+   ]
+  },
+  "amec": {
+   "zh": "中微公司",
+   "en": "AMEC",
+   "region": "CN",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "=AMEC",
+    "中微公司",
+    "中微半导体"
+   ]
+  },
+  "acmr": {
+   "zh": "盛美上海",
+   "en": "ACM Research",
+   "region": "CN",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "acm research",
+    "盛美上海",
+    "盛美半导体"
+   ]
+  },
+  "piotech": {
+   "zh": "拓荆科技",
+   "en": "Piotech",
+   "region": "CN",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "piotech",
+    "拓荆"
+   ]
+  },
+  "smee": {
+   "zh": "上海微电子",
+   "en": "SMEE",
+   "region": "CN",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "=SMEE",
+    "上海微电子"
+   ]
+  },
+  "canon": {
+   "zh": "佳能",
+   "en": "Canon",
+   "region": "JP",
+   "group": "equipment",
+   "pure": false,
+   "alias": [
+    "=Canon",
+    "佳能",
+    "キヤノン"
+   ]
+  },
+  "nikon": {
+   "zh": "尼康",
+   "en": "Nikon",
+   "region": "JP",
+   "group": "equipment",
+   "pure": false,
+   "alias": [
+    "=Nikon",
+    "尼康",
+    "ニコン"
+   ]
+  },
+  "shinetsu": {
+   "zh": "信越化学",
+   "en": "Shin-Etsu",
+   "region": "JP",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "shin-etsu",
+    "信越化学"
+   ]
+  },
+  "sumco": {
+   "zh": "胜高",
+   "en": "SUMCO",
+   "region": "JP",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "sumco",
+    "胜高"
+   ]
+  },
+  "globalwafers": {
+   "zh": "环球晶",
+   "en": "GlobalWafers",
+   "region": "TW",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "globalwafers",
+    "环球晶"
+   ]
+  },
+  "resonac": {
+   "zh": "Resonac",
+   "en": "Resonac",
+   "region": "JP",
+   "group": "equipment",
+   "pure": true,
+   "alias": [
+    "resonac",
+    "レゾナック"
+   ]
+  },
+  "ibiden": {
+   "zh": "揖斐电",
+   "en": "Ibiden",
+   "region": "JP",
+   "group": "packaging",
+   "pure": true,
+   "alias": [
+    "ibiden",
+    "イビデン",
+    "揖斐电"
+   ]
+  },
+  "unimicron": {
+   "zh": "欣兴电子",
+   "en": "Unimicron",
+   "region": "TW",
+   "group": "packaging",
+   "pure": true,
+   "alias": [
+    "unimicron",
+    "欣兴"
+   ]
+  },
+  "ase": {
+   "zh": "日月光",
+   "en": "ASE",
+   "region": "TW",
+   "group": "packaging",
+   "pure": true,
+   "alias": [
+    "=ASE",
+    "日月光",
+    "矽品"
+   ]
+  },
+  "amkor": {
+   "zh": "安靠",
+   "en": "Amkor",
+   "region": "US",
+   "group": "packaging",
+   "pure": true,
+   "alias": [
+    "amkor",
+    "安靠",
+    "艾克尔",
+    "앰코"
+   ]
+  },
+  "jcet": {
+   "zh": "长电科技",
+   "en": "JCET",
+   "region": "CN",
+   "group": "packaging",
+   "pure": true,
+   "alias": [
+    "=JCET",
+    "长电科技"
+   ]
+  },
+  "tfme": {
+   "zh": "通富微电",
+   "en": "TFME",
+   "region": "CN",
+   "group": "packaging",
+   "pure": true,
+   "alias": [
+    "tongfu",
+    "通富微电"
+   ]
+  },
+  "pti": {
+   "zh": "力成科技",
+   "en": "Powertech",
+   "region": "TW",
+   "group": "packaging",
+   "pure": true,
+   "alias": [
+    "powertech technology",
+    "力成"
+   ]
+  },
+  "kyec": {
+   "zh": "京元电子",
+   "en": "KYEC",
+   "region": "TW",
+   "group": "packaging",
+   "pure": true,
+   "alias": [
+    "=KYEC",
+    "京元电"
+   ]
+  },
+  "synopsys": {
+   "zh": "新思科技",
+   "en": "Synopsys",
+   "region": "US",
+   "group": "eda",
+   "pure": true,
+   "alias": [
+    "synopsys",
+    "新思科技",
+    "シノプシス",
+    "시높시스"
+   ]
+  },
+  "cadence": {
+   "zh": "楷登电子",
+   "en": "Cadence",
+   "region": "US",
+   "group": "eda",
+   "pure": true,
+   "alias": [
+    "=Cadence",
+    "cadence design",
+    "楷登",
+    "益华"
+   ]
+  },
+  "siemenseda": {
+   "zh": "西门子 EDA",
+   "en": "Siemens EDA",
+   "region": "DE",
+   "group": "eda",
+   "pure": true,
+   "alias": [
+    "siemens eda"
+   ]
+  },
+  "empyrean": {
+   "zh": "华大九天",
+   "en": "Empyrean",
+   "region": "CN",
+   "group": "eda",
+   "pure": true,
+   "alias": [
+    "empyrean",
+    "华大九天"
+   ]
+  },
+  "arm": {
+   "zh": "Arm",
+   "en": "Arm",
+   "region": "GB",
+   "group": "eda",
+   "pure": true,
+   "alias": [
+    "=Arm Holdings",
+    "=Arm's",
+    "=Arm Neoverse",
+    "=Arm CSS",
+    "=ARM架构",
+    "=ARM",
+    "=Arm 架构",
+    "=Arm"
+   ]
+  },
+  "sifive": {
+   "zh": "SiFive",
+   "en": "SiFive",
+   "region": "US",
+   "group": "eda",
+   "pure": true,
+   "alias": [
+    "sifive"
+   ]
+  },
+  "rambus": {
+   "zh": "Rambus",
+   "en": "Rambus",
+   "region": "US",
+   "group": "eda",
+   "pure": true,
+   "alias": [
+    "rambus"
+   ]
+  },
+  "alchip": {
+   "zh": "世芯",
+   "en": "Alchip",
+   "region": "TW",
+   "group": "eda",
+   "pure": true,
+   "alias": [
+    "alchip",
+    "世芯"
+   ]
+  },
+  "guc": {
+   "zh": "创意电子",
+   "en": "GUC",
+   "region": "TW",
+   "group": "eda",
+   "pure": true,
+   "alias": [
+    "global unichip",
+    "=GUC",
+    "创意电子"
+   ]
+  },
+  "verisilicon": {
+   "zh": "芯原股份",
+   "en": "VeriSilicon",
+   "region": "CN",
+   "group": "eda",
+   "pure": true,
+   "alias": [
+    "verisilicon",
+    "芯原"
+   ]
+  },
+  "socionext": {
+   "zh": "Socionext",
+   "en": "Socionext",
+   "region": "JP",
+   "group": "eda",
+   "pure": true,
+   "alias": [
+    "socionext",
+    "ソシオネクスト"
+   ]
+  },
+  "imgtec": {
+   "zh": "Imagination",
+   "en": "Imagination",
+   "region": "GB",
+   "group": "eda",
+   "pure": true,
+   "alias": [
+    "imagination technologies"
+   ]
+  },
+  "arista": {
+   "zh": "Arista",
+   "en": "Arista",
+   "region": "US",
+   "group": "network",
+   "pure": false,
+   "alias": [
+    "=Arista",
+    "arista networks"
+   ]
+  },
+  "cisco": {
+   "zh": "思科",
+   "en": "Cisco",
+   "region": "US",
+   "group": "network",
+   "pure": false,
+   "alias": [
+    "=Cisco",
+    "思科",
+    "シスコ",
+    "시스코"
+   ]
+  },
+  "credo": {
+   "zh": "Credo",
+   "en": "Credo",
+   "region": "US",
+   "group": "network",
+   "pure": true,
+   "alias": [
+    "credo technology",
+    "credo semiconductor"
+   ]
+  },
+  "astera": {
+   "zh": "Astera Labs",
+   "en": "Astera Labs",
+   "region": "US",
+   "group": "network",
+   "pure": true,
+   "alias": [
+    "astera labs"
+   ]
+  },
+  "lumentum": {
+   "zh": "Lumentum",
+   "en": "Lumentum",
+   "region": "US",
+   "group": "network",
+   "pure": true,
+   "alias": [
+    "lumentum",
+    "루멘텀"
+   ]
+  },
+  "coherent": {
+   "zh": "Coherent",
+   "en": "Coherent",
+   "region": "US",
+   "group": "network",
+   "pure": true,
+   "alias": [
+    "=Coherent Corp",
+    "coherent corp"
+   ]
+  },
+  "innolight": {
+   "zh": "中际旭创",
+   "en": "InnoLight",
+   "region": "CN",
+   "group": "network",
+   "pure": true,
+   "alias": [
+    "innolight",
+    "中际旭创"
+   ]
+  },
+  "eoptolink": {
+   "zh": "新易盛",
+   "en": "Eoptolink",
+   "region": "CN",
+   "group": "network",
+   "pure": true,
+   "alias": [
+    "eoptolink",
+    "新易盛"
+   ]
+  },
+  "ayar": {
+   "zh": "Ayar Labs",
+   "en": "Ayar Labs",
+   "region": "US",
+   "group": "network",
+   "pure": true,
+   "alias": [
+    "ayar labs"
+   ]
+  },
+  "lightmatter": {
+   "zh": "Lightmatter",
+   "en": "Lightmatter",
+   "region": "US",
+   "group": "network",
+   "pure": true,
+   "alias": [
+    "lightmatter"
+   ]
+  },
+  "smci": {
+   "zh": "美超微",
+   "en": "Supermicro",
+   "region": "US",
+   "group": "server",
+   "pure": true,
+   "alias": [
+    "supermicro",
+    "super micro",
+    "美超微",
+    "=SMCI",
+    "슈퍼마이크로"
+   ]
+  },
+  "dell": {
+   "zh": "戴尔",
+   "en": "Dell",
+   "region": "US",
+   "group": "server",
+   "pure": false,
+   "alias": [
+    "=Dell",
+    "戴尔",
+    "デル・テクノロジーズ"
+   ]
+  },
+  "hpe": {
+   "zh": "慧与 HPE",
+   "en": "HPE",
+   "region": "US",
+   "group": "server",
+   "pure": false,
+   "alias": [
+    "=HPE",
+    "hewlett packard enterprise",
+    "慧与"
+   ]
+  },
+  "foxconn": {
+   "zh": "鸿海",
+   "en": "Foxconn",
+   "region": "TW",
+   "group": "server",
+   "pure": false,
+   "alias": [
+    "foxconn",
+    "hon hai",
+    "鸿海",
+    "富士康",
+    "工业富联",
+    "폭스콘",
+    "フォックスコン"
+   ]
+  },
+  "quanta": {
+   "zh": "广达",
+   "en": "Quanta",
+   "region": "TW",
+   "group": "server",
+   "pure": false,
+   "alias": [
+    "quanta computer",
+    "广达"
+   ]
+  },
+  "wistron": {
+   "zh": "纬创",
+   "en": "Wistron",
+   "region": "TW",
+   "group": "server",
+   "pure": false,
+   "alias": [
+    "wistron",
+    "纬创"
+   ]
+  },
+  "wiwynn": {
+   "zh": "纬颖",
+   "en": "Wiwynn",
+   "region": "TW",
+   "group": "server",
+   "pure": false,
+   "alias": [
+    "wiwynn",
+    "纬颖"
+   ]
+  },
+  "lenovo": {
+   "zh": "联想",
+   "en": "Lenovo",
+   "region": "CN",
+   "group": "server",
+   "pure": false,
+   "alias": [
+    "lenovo",
+    "联想",
+    "レノボ",
+    "레노버"
+   ]
+  },
+  "inspur": {
+   "zh": "浪潮信息",
+   "en": "Inspur",
+   "region": "CN",
+   "group": "server",
+   "pure": false,
+   "alias": [
+    "inspur",
+    "浪潮信息"
+   ]
+  },
+  "delta": {
+   "zh": "台达电子",
+   "en": "Delta Electronics",
+   "region": "TW",
+   "group": "server",
+   "pure": false,
+   "alias": [
+    "delta electronics",
+    "台达电"
+   ]
+  },
+  "vertiv": {
+   "zh": "维谛 Vertiv",
+   "en": "Vertiv",
+   "region": "US",
+   "group": "server",
+   "pure": false,
+   "alias": [
+    "vertiv",
+    "维谛"
+   ]
+  },
+  "mediatek": {
+   "zh": "联发科",
+   "en": "MediaTek",
+   "region": "TW",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "mediatek",
+    "联发科",
+    "メディアテック",
+    "미디어텍",
+    "dimensity",
+    "天玑"
+   ]
+  },
+  "ti": {
+   "zh": "德州仪器",
+   "en": "Texas Instruments",
+   "region": "US",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "texas instruments",
+    "德州仪器",
+    "德仪"
+   ]
+  },
+  "adi": {
+   "zh": "亚德诺",
+   "en": "ADI",
+   "region": "US",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "analog devices",
+    "亚德诺"
+   ]
+  },
+  "infineon": {
+   "zh": "英飞凌",
+   "en": "Infineon",
+   "region": "DE",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "infineon",
+    "英飞凌",
+    "インフィニオン",
+    "인피니언"
+   ]
+  },
+  "stm": {
+   "zh": "意法半导体",
+   "en": "STMicroelectronics",
+   "region": "CH",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "stmicro",
+    "stmicroelectronics",
+    "意法半导体"
+   ]
+  },
+  "nxp": {
+   "zh": "恩智浦",
+   "en": "NXP",
+   "region": "NL",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "=NXP",
+    "恩智浦"
+   ]
+  },
+  "renesas": {
+   "zh": "瑞萨电子",
+   "en": "Renesas",
+   "region": "JP",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "renesas",
+    "瑞萨",
+    "ルネサス",
+    "르네사스"
+   ]
+  },
+  "onsemi": {
+   "zh": "安森美",
+   "en": "onsemi",
+   "region": "US",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "onsemi",
+    "安森美"
+   ]
+  },
+  "microchip": {
+   "zh": "微芯科技",
+   "en": "Microchip",
+   "region": "US",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "microchip technology",
+    "微芯科技"
+   ]
+  },
+  "wolfspeed": {
+   "zh": "Wolfspeed",
+   "en": "Wolfspeed",
+   "region": "US",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "wolfspeed"
+   ]
+  },
+  "rohm": {
+   "zh": "罗姆",
+   "en": "ROHM",
+   "region": "JP",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "=ROHM",
+    "罗姆",
+    "ローム"
+   ]
+  },
+  "sony": {
+   "zh": "索尼",
+   "en": "Sony",
+   "region": "JP",
+   "group": "chip",
+   "pure": false,
+   "alias": [
+    "=Sony",
+    "索尼",
+    "ソニー",
+    "소니"
+   ]
+  },
+  "unisoc": {
+   "zh": "紫光展锐",
+   "en": "UNISOC",
+   "region": "CN",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "unisoc",
+    "紫光展锐"
+   ]
+  },
+  "nexperia": {
+   "zh": "安世半导体",
+   "en": "Nexperia",
+   "region": "NL",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "nexperia",
+    "安世半导体",
+    "闻泰"
+   ]
+  },
+  "omnivision": {
+   "zh": "豪威集团",
+   "en": "OmniVision",
+   "region": "CN",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "omnivision",
+    "豪威",
+    "韦尔股份"
+   ]
+  },
+  "rockchip": {
+   "zh": "瑞芯微",
+   "en": "Rockchip",
+   "region": "CN",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "rockchip",
+    "瑞芯微"
+   ]
+  },
+  "horizon": {
+   "zh": "地平线机器人",
+   "en": "Horizon Robotics",
+   "region": "CN",
+   "group": "chip",
+   "pure": false,
+   "alias": [
+    "horizon robotics",
+    "地平线机器人",
+    "地平线征程",
+    "地平线余凯",
+    "地平线hsd",
+    "地平线创始人",
+    "征程6",
+    "征程7",
+    "征程 6",
+    "征程 7"
+   ]
+  },
+  "bosch": {
+   "zh": "博世",
+   "en": "Bosch",
+   "region": "DE",
+   "group": "chip",
+   "pure": false,
+   "alias": [
+    "=Bosch",
+    "博世"
+   ]
+  },
+  "aspeed": {
+   "zh": "信骅",
+   "en": "ASPEED",
+   "region": "TW",
+   "group": "chip",
+   "pure": true,
+   "alias": [
+    "aspeed technology",
+    "信骅"
+   ]
+  },
+  "bis": {
+   "zh": "美国商务部 BIS",
+   "en": "BIS",
+   "region": "US",
+   "group": "gov",
+   "pure": false,
+   "alias": [
+    "bureau of industry and security",
+    "商务部工业与安全局",
+    "=BIS",
+    "lutnick",
+    "卢特尼克",
+    "霍华德·卢特尼克",
+    "러트닉",
+    "ラトニック"
+   ]
+  },
+  "asus": {
+   "zh": "华硕",
+   "en": "ASUS",
+   "region": "TW",
+   "group": "server",
+   "pure": false,
+   "alias": [
+    "=ASUS",
+    "华硕"
+   ]
+  },
+  "msi": {
+   "zh": "微星",
+   "en": "MSI",
+   "region": "TW",
+   "group": "server",
+   "pure": false,
+   "alias": [
+    "=MSI",
+    "微星"
+   ]
+  },
+  "gigabyte": {
+   "zh": "技嘉",
+   "en": "GIGABYTE",
+   "region": "TW",
+   "group": "server",
+   "pure": false,
+   "alias": [
+    "=GIGABYTE",
+    "=Gigabyte",
+    "技嘉"
+   ]
+  },
+  "acer": {
+   "zh": "宏碁",
+   "en": "Acer",
+   "region": "TW",
+   "group": "server",
+   "pure": false,
+   "alias": [
+    "=Acer",
+    "宏碁"
+   ]
+  }
+ }
+}
