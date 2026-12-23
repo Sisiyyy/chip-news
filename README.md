@@ -62,6 +62,17 @@ python3 -m unittest tests.test_agent
 
 停止使用：关掉窗口。24 小时后网站会注明这些号可能有遗漏，一周后不再显示。要彻底删除，把 `~/.chip-news/wechrss` 整个文件夹删掉。
 
+## GPU 研究报告
+
+网站上的“GPU 研究报告”一栏每周自动更新一份，只显示标题、摘要和核心结论，完整版是 Markdown 文件，可以下载。
+
+- **范围**：只研究 GPU，分 8 个话题：数据中心 GPU、国产 GPU、GPU 算力需求与云、GPU 供应链、GPU 与出口管制、游戏与消费级 GPU、ASIC 与 TPU、GPU 厂商财报与资本。每周汇总各话题的动态（每个话题取最重要的 12 条，合计不超过 80 条），并选最热的一个话题作为本周焦点深入写。
+- **写法**：面向 GPU 行业的专业读者，结构参照行业研究报告：执行摘要和判断表在前，然后是本周焦点、分领域动态、产业链传导、关键数据、时间线、趋势判断、风险与跟踪清单，附录列参考来源。尽量用表格；图表用 Mermaid 写，Typora、Obsidian、GitHub 能直接显示。
+- **核对**：只用本站已核对过的稿件。报告里的数字逐行核对，找不到依据的句子、表格行或整张图删掉；图表语法不对的也去掉。
+- **保存**：保留最近 30 份，和新闻库一起存在 data 分支。
+- **花费**：每份按 API 价格约 0.5 到 1 美元，每月几美元。
+- **时间**：上一份写好约 7 天后，下一轮自动更新时写新的一份。手动写一份：`python3 run.py --report`。话题、结构和写作要求在 `agent/reports.py`。
+
 ## 用哪个模型，花多少钱
 
 | 方式 | 怎么设置 | 说明 |
@@ -85,7 +96,7 @@ python3 -m unittest tests.test_agent
 | 增删信源 | `config/sources.json`；X 账号在 `config/x.json` |
 | 关注的公司、别名、赛道、重要性标准 | `config/watch.json` |
 | 模型、花费上限、每次写多少条 | `config/settings.json` |
-| 写作要求 | `agent/editor.py` 里的 `_STYLE` 及各段提示词 |
+| 写作要求 | `agent/editor.py` 里的 `_STYLE` 及各段提示词；研究报告在 `agent/reports.py` |
 | 更新频率 | `.github/workflows/update.yml` 里的 `cron` |
 | 页面样式 | `site/app.css`、`site/app.js` |
 

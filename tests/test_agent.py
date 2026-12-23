@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from agent import build, cluster, collect, common, editor, llm, net, numbers, pages, wechat, xposts  # noqa: E402
+from agent import build, cluster, collect, common, editor, llm, net, numbers, pages, reports, wechat, xposts  # noqa: E402
 from agent import taxonomy as tx  # noqa: E402
 
 T = dt.datetime(2026, 12, 21, 4, 0, tzinfo=common.UTC)
@@ -282,10 +282,11 @@ class XPosts(unittest.TestCase):
         common.save(d / "x.json", dict(posts_per_day=25, filter="(GPU OR chip)", accounts=[dict(x="AcmeChips", name="某公司", region="US", kind="official", weight=2), dict(x="Broad", name="某人", region="US", kind="community", filter=True)]))
         import run
         self.run_ = run
-        self.old = [(m, k, getattr(m, k)) for m, k in ((run, "CONFIG"), (run, "STATE"), (run, "LLM"), (xposts, "CONFIG"), (xposts, "API"), (build, "SITE"), (wechat, "STATE"))]
+        self.old = [(m, k, getattr(m, k)) for m, k in ((run, "CONFIG"), (run, "STATE"), (run, "LLM"), (xposts, "CONFIG"), (xposts, "API"), (build, "SITE"), (wechat, "STATE"), (reports, "SITE"))]
         run.CONFIG = xposts.CONFIG = d
         run.STATE = wechat.STATE = d / "state"
-        build.SITE, xposts.API = d / "site", self.srv.url + "/search"
+        build.SITE = reports.SITE = d / "site"
+        xposts.API = self.srv.url + "/search"
         os.environ["X_BEARER_TOKEN"] = " tok\n"
         self.d = d
 
@@ -492,6 +493,82 @@ class WeChat(unittest.TestCase):
         finally:
             s.close()
             os.environ.pop("WECHAT_MP_CSRF_TOKEN")
+
+
+class Reports(unittest.TestCase):
+    """GPU 周度研究报告：选材、数字和图表核对、引用换成参考来源、写出文件和索引、每周一份。"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.old = reports.SITE
+        reports.SITE = Path(self.tmp.name)
+        iso = common.iso
+        def ev(i, track, title, imp=3, gpu=""):
+            return dict(id=f"e{i}", track=track, imp=imp, outlets=2, title=title, summary=f"{title}。份额达 40%。", points=["出货 12 万片。"], why="", gpu=gpu,
+                        companies=[], tags=[], level="full", rumor=False, official=False, first=iso(T - dt.timedelta(hours=10 + i)), last=iso(T - dt.timedelta(hours=5 + i)),
+                        sources=[dict(n="媒体甲", u=f"https://a.com/{i}", t=f"Title {i}", l="en", d=iso(T), k="media")], arts=[])
+        E = [ev(i, "gpu", f"英伟达 GPU 消息 {i}", imp=4) for i in range(8)] + [ev(20 + i, "memory", f"HBM 消息 {i}", gpu="影响 GPU 供给") for i in range(7)]
+        E += [ev(40 + i, "memory", f"NAND 消息 {i}") for i in range(9)]           # 和 GPU 无关的存储新闻，不算 GPU 话题
+        self.st = fresh()
+        self.st["events"] = {e["id"]: e for e in E}
+
+    def tearDown(self):
+        reports.SITE = self.old
+        self.tmp.cleanup()
+
+    @staticmethod
+    def answer(user):
+        q = "```mermaid\nquadrantChart\n    title 关注度与确定性\n    x-axis 确定性低 --> 确定性高\n    y-axis 关注度低 --> 关注度高\n    数据中心 GPU: [0.7, 0.9]\n    消费级: [0.4, 0.3]\n```"
+        flow = "```mermaid\nflowchart LR\n    A[份额达 40%] --> B[出货 12 万片]\n```"
+        bad_bar = "```mermaid\nxychart-beta\n    x-axis [甲, 乙]\n    bar [40, 77]\n```"                 # 77 没有依据
+        bad_len = "```mermaid\nxychart-beta\n    x-axis [甲, 乙, 丙]\n    bar [40, 12]\n```"             # 横轴和数据个数对不上
+        cut = "```mermaid\nflowchart LR\n    A[营收 321 亿美元] --> B[出货]"                              # 没写完的图
+        return {"title": "英伟达加速出货[1]", "summary": "本期 GPU 出货增长，份额达 40% [1]。虚构的营收增长 77%。", "points": ["份额达 40% [1]", "利润增长 99% [2]"],
+                "body": "## 执行摘要\n1. 份额达 40% [1][2]。另据估计营收 555 亿美元 [3]。\n\n| 细分方向 | 本期变化 | 关注度 | 确定性 | 判断 |\n| --- | --- | --- | --- | --- |\n"
+                        "| 数据中心 GPU | 出货 12 万片 [1] | 高 | 中 | 需求强 |\n| 消费级 | 出货 88 万片 [2] | 中 | 中 | 未知 |\n\n" + q + "\n\n## 一、本期关键变化\n### 1. 出货\n"
+                        "引用越界的编号要去掉 [99]。\n\n" + flow + "\n\n" + bad_bar + "\n\n" + bad_len + "\n\n## 二、产业链传导\n" + cut + "\n\n## 三、关键数据\n只收有依据的数字。"}
+
+    def test_report(self):
+        m = FakeLLM(self.answer)
+        r = reports.make(self.st, m, T)
+        self.assertEqual((r["c"], r["k"], r["t"], r["g"], r["tb"], r["e"]), ("dc", "gpu", "英伟达加速出货", 2, 1, 15))
+        user = m.asked[0][2]
+        self.assertIn("本周焦点：数据中心 GPU（", user)
+        self.assertTrue(user.index("【数据中心 GPU】") < user.index("【GPU 供应链】"))      # 各话题都在，最热的在前
+        self.assertNotIn("NAND", user)                                                    # 和 GPU 无关的存储新闻不要
+        md = (reports.SITE / "data" / r["f"]).read_text()
+        self.assertTrue(md.startswith("# GPU 周度研究报告_20261221\n"))
+        self.assertIn("> 时间窗口：2026 年 12 月", md)
+        self.assertIn("｜本周焦点：数据中心 GPU｜依据：15 条报道", md)
+        self.assertIn('quadrantChart\n    title 关注度与确定性\n    x-axis "确定性低" --> "确定性高"', md)      # 中文补上双引号 Mermaid 才能画；象限图标题例外
+        self.assertIn('    "数据中心 GPU": [0.7, 0.9]', md)
+        self.assertIn("    A[份额达 40%] --> B[出货 12 万片]\n```", md)                      # 合格的图原样保留
+        for gone in ("xychart-beta", "321 亿", "```mermaid\nflowchart LR\n    A[营收"):
+            self.assertNotIn(gone, md)                                                    # 有无依据数字、语法不对、没写完的图都去掉
+        self.assertEqual(md.count("```"), 4)
+        self.assertIn("## 三、关键数据\n只收有依据的数字。", md)
+        self.assertIn("不构成投资建议", md)
+        for gone in ("555 亿", "88 万片", "[99]", "[3]"):                     # 无依据的句子和表格行删掉；越界和随之删掉的引用不留
+            self.assertNotIn(gone, md)
+        self.assertIn("| 数据中心 GPU | 出货 12 万片 [1] |", md)
+        self.assertRegex(md, r"\[1\] 英伟达 GPU 消息 \d+（2026-12-2\d，2 家报道）：\[媒体甲\]\(https://a\.com/\d+\)")
+        self.assertEqual((r["s"], r["p"]), ("本期 GPU 出货增长，份额达 40%。", ["份额达 40%"]))
+        self.assertEqual(m.cfg["timeout"], common.load(common.CONFIG / "settings.json")["timeout"])    # 放宽的超时用完就还原
+        self.assertEqual([x["id"] for x in reports.index()], [r["id"]])
+        # 每周一份
+        for days, want in ((1, False), (6, False), (7, True)):
+            self.assertEqual(reports.due(self.st, T + dt.timedelta(days=days)), want, days)
+
+    def test_bar_chart_starts_at_zero(self):
+        out = reports._quote('xychart-beta\n    title 需求\n    x-axis [2026年, 2027年]\n    y-axis 万片\n    bar [120.4, 323.2]')
+        self.assertEqual(out.splitlines()[1:4], ['    title "需求"', '    x-axis ["2026年", "2027年"]', '    y-axis "万片" 0 --> 362'])
+        self.assertIn('    y-axis 0 --> 362', reports._quote('xychart-beta\n    x-axis [甲, 乙]\n    bar [120.4, 323.2]'))
+
+    def test_nothing_to_write(self):
+        m = FakeLLM()
+        self.st["events"] = {k: v for k, v in self.st["events"].items() if v["track"] != "gpu"}       # 只剩 7 条 GPU 稿件，不够一份周报
+        self.assertIsNone(reports.make(self.st, m, T))
+        self.assertEqual(m.asked, [])
 
 
 class Clustering(unittest.TestCase):

@@ -78,6 +78,19 @@ function zones() {
   }).join("");
 }
 
+// ---------- GPU 研究报告：网站上只放摘要，完整版下载
+function reports(list) {
+  if (!Array.isArray(list) || !list.length) return;
+  const [a, ...rest] = list;
+  const dl = (r, cls) => `<a class="${cls}" href="data/${esc(r.f)}" download="${esc(r.dl)}">${ic("download")}<span>${cls === "dl" ? "下载完整版（Markdown）" : "下载"}</span></a>`;
+  $("#reps").innerHTML = `<article class="rp"><p class="lk">${bd(a.k)}<span>GPU 周度研究报告　${esc(md(a.d))}　本周焦点：${esc(a.n)}</span></p>
+      <h3>${esc(a.t)}</h3><p class="s">${esc(a.s)}</p>${(a.p || []).length ? `<ul>${a.p.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
+      <div class="rf">${dl(a, "dl")}<small>依据 ${a.e} 条报道 · ${a.tb || 0} 张表 · ${a.g || 0} 张图 · 正文约 ${Math.max(1, Math.round(a.w / 1000))} 千字。AI 生成，不构成投资建议。</small></div></article>` +
+    (rest.length ? `<div class="past"><h3>往期报告</h3>${rest.slice(0, 8).map(r => `<div class="pr">${bd(r.k, 1)}<p><b>${esc(md(r.d))}　本周焦点：${esc(r.n)}</b>${esc(r.t)}</p>${dl(r, "dls")}</div>`).join("")}</div>` : "");
+  $("#reps").classList.toggle("one", !rest.length);      // 还没有往期时，本期卡片占满一行
+  $("#rep").hidden = false;
+}
+
 // ---------- 全部新闻
 const hay = e => e._h || (e._h = [e.t, e.s, ...(e.p || []), ...(e.tg || []), ...(e.c || []).map(coName), ...(e.c || []), track[e.k].n, ...e.src.map(s => s.t + " " + s.n)].join(" ").toLowerCase());
 function match(e, skipTrack) {
@@ -235,6 +248,7 @@ async function boot(saved) {
   if (saved && saved.F) Object.assign(F, saved.F);
   if (HOSTED) $("#rss").remove();
   hero(); tops(); band(); zones(); controls(); sync(); feed(); route();
+  get("data/reports.json").then(reports).catch(() => {});      // 还没有报告时这一栏不显示
   setInterval(async () => {                      // 页面开着时，每 10 分钟看一眼有没有新一期
     if (document.hidden) return;
     try { if ((await get("data/meta.json")).b !== M.b) $("#fresh").hidden = false; } catch {}

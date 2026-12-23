@@ -1,5 +1,5 @@
 #!/bin/bash
-# 新闻库存放在远端的 data 分支：state.json 与 day/ 下的每日导读。
+# 新闻库存放在远端的 data 分支：state.json、day/ 下的每日导读、reports/ 下的 GPU 研究报告和 reports.json。
 # 该分支永远只有一个提交，仓库不会越来越大；存取过程不动工作区和主分支。
 #   tools/state.sh restore   取回新闻库（分支不存在则从零开始）
 #   tools/state.sh save      保存新闻库
@@ -16,7 +16,7 @@ exists() {     # 参数：分支名
 }
 
 restore() {
-  mkdir -p state site/data/day
+  mkdir -p state site/data/day site/data/reports
   if exists wechat; then
     git fetch -q --depth=1 origin wechat
     git show FETCH_HEAD:wechat.json > state/wechat.json.tmp
@@ -27,7 +27,7 @@ restore() {
   git show FETCH_HEAD:state.json > state/state.json.tmp
   mv state/state.json.tmp state/state.json
   local f
-  git ls-tree --name-only FETCH_HEAD day/ | while IFS= read -r f; do
+  git ls-tree --name-only FETCH_HEAD day/ reports/ reports.json | while IFS= read -r f; do
     git show "FETCH_HEAD:$f" > "site/data/$f"
   done
   echo "已取回新闻库：$(git log -1 --format=%s FETCH_HEAD)"
@@ -40,10 +40,10 @@ save() {
   export GIT_INDEX_FILE="$tmp/index"
   blob="$(git hash-object -w state/state.json)"
   git update-index --add --cacheinfo "100644,$blob,state.json"
-  for f in site/data/day/*.json; do
+  for f in site/data/day/*.json site/data/reports/*.md site/data/reports.json; do
     [ -e "$f" ] || continue
     blob="$(git hash-object -w "$f")"
-    git update-index --add --cacheinfo "100644,$blob,day/$(basename "$f")"
+    git update-index --add --cacheinfo "100644,$blob,${f#site/data/}"
   done
   tree="$(git write-tree)"
   commit="$(git commit-tree "$tree" -m "新闻库 $(date -u +%Y-%m-%dT%H:%MZ)")"

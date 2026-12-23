@@ -159,6 +159,28 @@ h1,.lead h3,.sheet h2{text-wrap:balance}
 .z h3+a{border-top:0}
 .z a small{display:block;font-size:13.5px;color:var(--mute)}
 
+/* GPU 研究报告：本期一张卡片，往期列在右边 */
+.reps{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 36px;align-items:start}
+.reps.one{grid-template-columns:minmax(0,1fr)}
+.reps.one .rp{max-width:920px}
+.rp{background:var(--paper);border-radius:16px;padding:26px 30px 24px}
+.rp h3{font-size:clamp(22px,2.2vw,28px);line-height:1.3;margin:0 0 12px;text-wrap:balance}
+.rp .s{font-size:16.5px}
+.rp ul{margin:16px 0 18px;display:grid;gap:9px}
+.rp li{position:relative;padding-left:20px;line-height:1.6}
+.rp li::before{content:"";position:absolute;left:2px;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--cu)}
+.rf{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.rf small{color:var(--mute);font-size:13.5px;flex:1 1 220px}
+.dl{display:inline-flex;align-items:center;gap:8px;background:var(--field);color:#fff;border-radius:999px;padding:10px 20px;min-height:44px;font-size:15px}
+.dl:hover{background:var(--act)}
+.dl .ic,.dls .ic{width:18px;height:18px}
+.past h3{font-size:18px;margin-bottom:6px}
+.pr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:0 12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.pr p{font-size:15px;line-height:1.55}
+.pr b{display:block;font-size:13.5px;font-weight:500;color:var(--mute)}
+.dls{display:inline-flex;align-items:center;gap:4px;color:var(--act);font-size:14px;padding:8px 2px;min-height:40px}
+.dls:hover span{text-decoration:underline;text-underline-offset:3px}
+
 /* 全部新闻 */
 .feed{display:grid;grid-template-columns:232px minmax(0,1fr);gap:0 44px;align-items:start}
 .side{position:sticky;top:16px}
@@ -221,6 +243,7 @@ h1,.lead h3,.sheet h2{text-wrap:balance}
   .chip{margin-top:22px}.brief{margin-top:24px}
   .tops,.two{grid-template-columns:minmax(0,1fr)}
   .z,.z.w{grid-column:span 3}.zones{gap:16px}
+  .reps{grid-template-columns:minmax(0,1fr)}
   .feed{grid-template-columns:minmax(0,1fr)}
   .side{position:static;margin-inline:calc(-1*max(16px,min(4vw,40px)));margin-bottom:12px}
   .tracks{display:flex;gap:8px;overflow-x:auto;padding:2px max(16px,min(4vw,40px)) 6px;scrollbar-width:none}.tracks::-webkit-scrollbar{display:none}
@@ -247,6 +270,7 @@ h1,.lead h3,.sheet h2{text-wrap:balance}
   .paper{margin-top:36px;padding-bottom:36px}
   #cobars{grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-template-rows:none}
   .z,.z.w{grid-column:1/-1}.z{padding:16px 16px 6px}
+  .rp{padding:20px 18px 20px;border-radius:14px;margin-inline:-4px}
   .item a{grid-template-columns:40px 28px minmax(0,1fr);gap:0 10px}
   .bar input[type=search]{flex-basis:100%}.bar select{flex:1 1 30%;max-width:none;padding:0 10px;font-size:16px}
   .sheet{padding:0 16px 40px}.sheet h2{font-size:24px}

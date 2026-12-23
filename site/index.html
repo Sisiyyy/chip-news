@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>芯闻速递</title>
-<meta name="claude:search" content="中文芯片行业新闻网站，重点报道 GPU 与 AI 算力。汇总全球两百多个媒体、企业和政府信源，把同一件事的多语种报道合并成一条中文稿，附要点、解读和全部原文链接。首屏是一张 GPU 封装平面图样式的热力图，点击任一区块即可查看该赛道的新闻，也可按公司、地区、时间筛选或搜索。">
+<meta name="claude:search" content="中文芯片行业新闻网站，重点报道 GPU 与 AI 算力。汇总全球两百多个媒体、企业和政府信源，把同一件事的多语种报道合并成一条中文稿，附要点、解读和全部原文链接。首屏是一张 GPU 封装平面图样式的热力图，点击任一区块即可查看该赛道的新闻，也可按公司、地区、时间筛选或搜索。另有每周一份的 GPU 研究报告，页面显示摘要，可下载 Markdown 完整版。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="美参议院通过芯片出口管制法案，众议院将表决。美国从立法、实体清单到芯片追踪规则收紧对华先进芯片管制，英伟达的海外云客户成为审查焦点。与此同时，AI 需求使内存供应保持紧张，存储、硅晶圆和封装基板厂商相继扩产或提价。">
+<meta name="description" content="美国会通过对华芯片管制法案，特朗普尚未决定是否签署。美国国会通过收紧对华 AI 芯片和制造设备出口的法案，中国、欧盟、日本、荷兰相继表示反对，同时英伟达的合规问题受到审视，评级被下调。另一边，硅晶圆、内存和封装基板供应依旧紧张，但已有机构下调明年 AI 服务器出货和 CoWoS ">
 <meta property="og:type" content="website">
 <meta property="og:title" content="芯闻速递：全球芯片与 GPU 新闻">
-<meta property="og:description" content="美参议院通过芯片出口管制法案，众议院将表决。美国从立法、实体清单到芯片追踪规则收紧对华先进芯片管制，英伟达的海外云客户成为审查焦点。与此同时，AI 需求使内存供应保持紧张，存储、硅晶圆和封装基板厂商相继扩产或提价。">
+<meta property="og:description" content="美国会通过对华芯片管制法案，特朗普尚未决定是否签署。美国国会通过收紧对华 AI 芯片和制造设备出口的法案，中国、欧盟、日本、荷兰相继表示反对，同时英伟达的合规问题受到审视，评级被下调。另一边，硅晶圆、内存和封装基板供应依旧紧张，但已有机构下调明年 AI 服务器出货和 CoWoS ">
 <meta name="theme-color" content="#0c3c50" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b2a37" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -35,6 +35,7 @@
   <symbol id="i-research" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L5.2 18a2 2 0 0 0 1.8 3h10a2 2 0 0 0 1.8-3L14 9.5V3M7.5 15h9"/></symbol>
   <symbol id="i-all" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
   <symbol id="i-watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11.5M7 10.5l5 5 5-5M4.5 20.5h15"/></symbol>
   <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></symbol>
 </svg>
 <a class="skip" href="#all">跳到全部新闻</a>
@@ -43,7 +44,7 @@
   <a class="name" href="#home">芯闻速递</a>
   <p class="tag">全球芯片与 GPU 新闻</p>
   <nav class="scroll" aria-label="栏目">
-    <a href="#top">头条</a><a href="#gpu">GPU 专区</a><a href="#all">全部新闻</a>
+    <a href="#top">头条</a><a href="#gpu">GPU 专区</a><a href="#rep">研究报告</a><a href="#all">全部新闻</a>
   </nav>
 </div></header>
 
@@ -84,6 +85,12 @@
     <p class="intro" id="gpuline"></p>
     <div class="zones" id="zones"></div>
   </div></section>
+
+  <section id="rep" class="wrap sec" hidden>
+    <h2>GPU 研究报告</h2>
+    <p class="intro">每周一份，汇总一周的 GPU 动态，并深入分析本周最热的一个话题，由 AI 根据报道写成。这里是摘要；完整版含判断表、产业链图、数据表和时间线，可下载（Markdown）。</p>
+    <div class="reps" id="reps"></div>
+  </section>
 
   <section id="all" class="wrap sec">
     <h2>全部新闻</h2>

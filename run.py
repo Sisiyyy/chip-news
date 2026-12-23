@@ -6,6 +6,7 @@
   python3 run.py --loop 120      每 120 分钟更新一次，直到按 Ctrl+C
   python3 run.py --build         不采集，只用现有数据重新生成网站
   python3 run.py --digest        只重写当日导读，再重新生成网站
+  python3 run.py --report        只写一份 GPU 研究报告，再重新生成网站
   python3 run.py serve           在本机打开网站预览
 """
 from __future__ import annotations
@@ -19,7 +20,7 @@ import sys
 import time
 import webbrowser
 
-from agent import build, collect, editor, wechat, xposts
+from agent import build, collect, editor, reports, wechat, xposts
 from agent import taxonomy as tx
 from agent.common import CONFIG, SITE, STATE, from_iso, iso, load, log, now, save
 from agent.llm import LLM
@@ -62,12 +63,14 @@ def update(args) -> int:
     st = load_state()
     llm = LLM(cfg)
     log(f"开始更新；模型后端：{llm.backend}" + (f"（{llm.model}）" if llm.on else ""))
-    n_new = 0
-    if (args.build or args.digest) and st.get("updated"):
+    n_new, rep = 0, getattr(args, "report", False)
+    if (args.build or args.digest or rep) and st.get("updated"):
         t = from_iso(st["updated"])           # 只重建页面时，“更新时间”仍是上次采集的时间
     if args.digest:
         renew_digest(st, llm, t)
-    if not (args.build or args.digest):
+    if rep:
+        reports.make(st, llm, t)
+    if not (args.build or args.digest or rep):
         since = t - dt.timedelta(hours=args.hours or tx.WATCH["lookback_hours"])
         sources = load(CONFIG / "sources.json") + wechat.sources() + (xposts.sources() if llm.on and xposts.enabled() else [])
         arts, st["health"] = collect.collect(sources, st, since)
@@ -95,6 +98,8 @@ def update(args) -> int:
         age = (t - from_iso(old["time"])).total_seconds() / 3600 if old and old.get("ai") else 999
         if top == 5 or age > (1.8 if top == 4 else cfg.get("digest_every_hours", 4)):   # 大事立刻重写导读，平时隔几小时一次
             renew_digest(st, llm, t)
+        if llm.on and reports.due(st, t):     # 每天一份 GPU 研究报告
+            reports.make(st, llm, t)
     for e in st["events"].values():
         editor._refresh(e, st)
     if st.get("digest"):                       # 导读里引用的事件若已被合并或过期，去掉引用
@@ -132,6 +137,7 @@ def main() -> int:
     p.add_argument("--no-llm", action="store_true", help="不用模型")
     p.add_argument("--build", action="store_true", help="只重新生成网站")
     p.add_argument("--digest", action="store_true", help="只重写导读")
+    p.add_argument("--report", action="store_true", help="只写一份 GPU 研究报告")
     p.add_argument("--hours", type=int, help="回看多少小时，默认取 config/watch.json")
     p.add_argument("--loop", type=int, metavar="分钟", help="每隔多少分钟更新一次")
     p.add_argument("--port", type=int, default=8787)
