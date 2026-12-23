@@ -20,9 +20,12 @@ const wk = s => "星期" + "日一二三四五六"[bj(s).getUTCDay()];
 const near = s => dkey(s) === dkey(M.v) ? hm(s) : `${md(s)} ${hm(s)}`;
 
 const coName = c => M.co[c] ? M.co[c].n : c;
+// 赛道图标：GPU 相关的用铜色，其余用青色
+const ic = k => `<svg class="ic" aria-hidden="true"><use href="#i-${k}"/></svg>`;
+const bd = (k, sm) => `<i class="bd${track[k] && track[k].g ? " g" : ""}${sm ? " sm" : ""}">${ic(track[k] ? k : "dot")}</i>`;
 const trust = e => (e.r ? '<span class="rum">传闻</span>' : "") + (e.cf === "official" ? '<span class="off">官方信源</span>' : "") +
   `<span>${e.o > 1 ? e.o + " 家媒体报道" : e.cf === "official" ? "1 个来源" : "单一信源"}</span>`;
-const meta = (e, time) => `<p class="meta">${time ? `<span>${esc(near(e.f))}</span>` : ""}<span>${esc(track[e.k].n)}</span>${(e.c || []).length ? `<span>${esc(e.c.slice(0, 3).map(coName).join("、"))}</span>` : ""}${trust(e)}${e.lv === "raw" ? "<span>未经编辑，显示原文</span>" : ""}</p>`;
+const meta = (e, time, co = true) => `<p class="meta">${time ? `<span>${esc(near(e.f))}</span>` : ""}<span>${esc(track[e.k].n)}</span>${co && (e.c || []).length ? `<span>${esc(e.c.slice(0, 3).map(coName).join("、"))}</span>` : ""}${trust(e)}${e.lv === "raw" ? "<span>未经编辑，显示原文</span>" : ""}</p>`;
 
 // ---------- 首屏
 function heatStep(n) { let i = 0; while (i < LIMITS.length - 1 && n >= LIMITS[i + 1]) i++; return i; }
@@ -31,14 +34,13 @@ function hero() {
   $("#when").textContent = `${md(M.v)} ${wk(M.v)} ${hm(M.v)} 更新，北京时间`;
   $("#hl").textContent = d.headline;
   $("#lede").textContent = d.lede;
-  $("#bul").innerHTML = d.bullets.map(b => `<li><a href="#${esc(b.ids[0] || "all")}"><b>${esc(b.label)}</b>${esc(b.text)}</a></li>`).join("");
+  $("#bul").innerHTML = d.bullets.map(b => `<li><a href="#${esc(b.ids[0] || "all")}">${bd(byId[b.ids[0]] ? byId[b.ids[0]].k : "", 1)}<span><b>${esc(b.label)}</b>${esc(b.text)}</span></a></li>`).join("");
   $("#scale").innerHTML = `<span>少</span>${LIMITS.map((n, i) => `<i style="background:var(--h${i})"></i>`).join("")}<span>${LIMITS[6]} 篇以上</span>`;
   $("#pkg").innerHTML = M.tracks.map(t => {
     const s = heatStep(t.a24), top = byId[t.top], cls = TALL.includes(t.id) ? "tall" : t.id === "link" ? "lane" : ROW.includes(t.id) ? "row" : "";
     return `<button type="button" class="blk ${cls}" data-k="${t.id}" style="grid-area:${t.id};--h:var(--h${s});--t:var(--t${s})" aria-label="${esc(t.n)}，近 24 小时 ${t.a24} 篇报道，点击筛选" title="${esc(t.d)}">
-      <span class="bn">${esc(t.n)}<b>${t.a24}</b></span>${top ? `<span class="bt">${esc(top.t)}</span>` : ""}</button>`;
+      <span class="bn"><span class="bh">${ic(t.id)}${esc(t.n)}</span><b>${t.a24}</b></span>${top ? `<span class="bt">${esc(top.t)}</span>` : ""}</button>`;
   }).join("");
-  $("#heatnote").textContent = `图形取自 GPU 封装：两侧是 HBM，中间是计算裸片与互联，下方是制造环节。数字为该赛道近 24 小时的报道篇数，共 ${M.stat.reports24} 篇；颜色越深报道越多。点击区块看新闻。`;
   const others = M.days.filter(x => x !== dkey(M.v));
   $("#days").innerHTML = others.length ? `<select id="dsel" aria-label="往期导读"><option value="">往期导读</option>${others.map(x => `<option>${esc(x)}</option>`).join("")}</select>` : "";
   if (others.length) $("#dsel").onchange = ev => { if (ev.target.value) location.hash = "d-" + ev.target.value; ev.target.value = ""; };
@@ -52,15 +54,15 @@ function tops() {
   }
   const [a, ...rest] = pick;
   if (!a) return;
-  $("#tops").innerHTML = `<article class="lead"><a href="#${a.id}"><h3>${esc(a.t)}</h3></a><p class="s">${esc(a.s)}</p>${(a.p || []).length ? `<ul>${a.p.slice(0, 4).map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}${meta(a, 1)}</article>
-    <div class="rest">${rest.map(e => `<a href="#${e.id}"><h3>${esc(e.t)}</h3><p class="clamp">${esc(e.s)}</p>${meta(e, 1)}</a>`).join("")}</div>`;
+  $("#tops").innerHTML = `<article class="lead"><p class="lk">${bd(a.k)}<span>${esc(track[a.k].n)}</span></p><a href="#${a.id}"><h3>${esc(a.t)}</h3></a><p class="s">${esc(a.s)}</p>${(a.p || []).length ? `<ul>${a.p.slice(0, 4).map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}${meta(a, 1)}</article>
+    <div class="rest">${rest.map(e => `<a href="#${e.id}">${bd(e.k)}<div><h3>${esc(e.t)}</h3><p class="clamp">${esc(e.s)}</p>${meta(e, 1)}</div></a>`).join("")}</div>`;
 }
 
 function band() {
   const w = (M.digest && M.digest.watch || []).filter(x => byId[x.id]);
   $("#watchbox").hidden = !w.length;
   $("#band .two").classList.toggle("one", !w.length);
-  $("#watch").innerHTML = w.map(x => `<li><a href="#${esc(x.id)}">${esc(x.text)}</a></li>`).join("");
+  $("#watch").innerHTML = w.map(x => `<li><a href="#${esc(x.id)}">${ic("watch")}<span>${esc(x.text)}</span></a></li>`).join("");
   const top = Object.entries(M.co).filter(([, v]) => v.a).slice(0, 14), max = Math.max(1, ...top.map(([, v]) => v.a));
   $("#cobars").innerHTML = top.map(([id, v]) => `<button type="button" class="cb" data-c="${esc(id)}" aria-label="${esc(v.n)}，${v.a} 篇"><span>${esc(v.n)}</span><i style="width:${Math.max(2, v.a / max * 100)}%"></i><b>${v.a}</b></button>`).join("");
   $("#band").hidden = !top.length;
@@ -71,7 +73,7 @@ function zones() {
   $("#zones").innerHTML = M.tracks.filter(t => t.g).map(t => {
     const all = E.filter(e => e.k === t.id), wide = ["gaming", "cloud"].includes(t.id);
     const best = [...all].sort((a, b) => b.sc - a.sc).slice(0, wide ? 6 : 5);
-    return `<div class="z${wide ? " w" : ""}"><h3>${esc(t.n)}<button type="button" data-k="${t.id}">全部 ${all.length} 条</button></h3>` +
+    return `<div class="z${wide ? " w" : ""}"><h3>${bd(t.id)}<span>${esc(t.n)}</span><button type="button" data-k="${t.id}">全部 ${all.length} 条</button></h3>` +
       (best.map(e => `<a href="#${e.id}">${esc(e.t)}<small>${esc(near(e.f))}　${e.r ? "传闻　" : ""}${e.o > 1 ? e.o + " 家报道" : e.cf === "official" ? "官方信源" : "单一信源"}</small></a>`).join("") || '<p class="none">近几天没有收到这个方向的报道。</p>') + "</div>";
   }).join("");
 }
@@ -88,13 +90,13 @@ function match(e, skipTrack) {
   return !F.q || F.q.toLowerCase().split(/\s+/).every(w => hay(e).includes(w));
 }
 function row(e) {
-  return `<article class="item i${e.i}"><a href="#${e.id}"><time datetime="${esc(e.f)}">${hm(e.f)}</time><div><h3>${esc(e.t)}</h3>${e.s && e.i > 1 ? `<p class="s clamp">${esc(e.s)}</p>` : ""}${meta(e)}</div></a></article>`;
+  return `<article class="item i${e.i}"><a href="#${e.id}"><time datetime="${esc(e.f)}">${hm(e.f)}</time>${bd(e.k, 1)}<div><h3>${esc(e.t)}</h3>${e.s && e.i > 2 ? `<p class="s clamp">${esc(e.s)}</p>` : ""}${meta(e, 0, false)}</div></a></article>`;      // 只有要闻带摘要，列表不至于满屏是字
 }
 function feed() {
   const pool = E.filter(e => match(e, true)), n = {};
   pool.forEach(e => n[e.k] = (n[e.k] || 0) + 1);
   const gn = M.tracks.filter(t => t.g).reduce((s, t) => s + (n[t.id] || 0), 0);
-  const b = (k, name, c) => `<button type="button" data-k="${k}" aria-pressed="${F.k === k}">${esc(name)}<span>${c}</span></button>`;
+  const b = (k, name, c) => `<button type="button" data-k="${k}" aria-pressed="${F.k === k}">${ic(k === "" ? "all" : k === "GPU" ? "gpu" : k)}<em>${esc(name)}</em><span>${c}</span></button>`;
   const keep = $("#tracks").scrollLeft;
   $("#tracks").innerHTML = b("", "全部", pool.length) + b("GPU", "GPU 与算力合集", gn) + "<hr>" + M.tracks.filter(t => t.g).map(t => b(t.id, t.n, n[t.id] || 0)).join("") + "<hr>" + M.tracks.filter(t => !t.g).map(t => b(t.id, t.n, n[t.id] || 0)).join("");
   $("#tracks").scrollLeft = keep;
@@ -131,7 +133,7 @@ function open(e) {
   const s = $("#sheet");
   if (s.hidden) lastFocus = document.activeElement;
   s.innerHTML = `<div class="bar2"><div><button type="button" class="act" data-copy="${e.id}">复制文字</button></div><button type="button" class="x" id="close" aria-label="关闭">×</button></div>
-    <p class="kick">${esc(track[e.k].n)}　${esc(md(e.f))} ${hm(e.f)} 首次报道${e.l !== e.f ? `，${esc(near(e.l))} 最近更新` : ""}</p>
+    <p class="kick">${bd(e.k, 1)}${esc(track[e.k].n)}　${esc(md(e.f))} ${hm(e.f)} 首次报道${e.l !== e.f ? `，${esc(near(e.l))} 最近更新` : ""}</p>
     <h2 id="st">${esc(e.t)}</h2><p class="meta">${trust(e)}</p>
     ${e.s ? `<p class="s">${esc(e.s)}</p>` : ""}
     ${(e.p || []).length ? `<h3>要点</h3><ul class="pts">${e.p.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
@@ -171,21 +173,6 @@ function gone() {
   const s = $("#sheet");
   s.innerHTML = '<div class="bar2"><div></div><button type="button" class="x" id="close" aria-label="关闭">×</button></div><h2 id="st">这条新闻已经过期</h2><p class="s">网站只保留最近几天的稿件。可以关闭本页，在全部新闻里搜索相关公司的最新消息。</p>';
   show(s);
-}
-
-// ---------- 信源
-function about() {
-  const s = M.stat;
-  if (HOSTED) $("#rss").remove();
-  if (M.model) $("#model").textContent = `（${M.model}）`;
-  $("#stat").innerHTML = [[s.sources, "个信源"], [s.regions, "个国家和地区"], [s.langs, "种语言"], [s.reports, "篇报道已归档"], [s.events, "个新闻事件"]].map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join("");
-  let bad = M.src.filter(x => !x.ok);
-  for (const k of ["X", "公众号"]) {      // 密钥失效或同步停下时，同类账号会一起失败，合成一项说
-    const g = bad.filter(x => x.n.endsWith(`（${k}）`));
-    if (g.length > 2) bad = [...bad.filter(x => !g.includes(x)), { n: `${g.length} 个${k === "X" ? " X 账号" : k}`, st: g[0].st }];
-  }
-  $("#gap").textContent = bad.length ? `上次更新时有 ${M.src.length - s.ok} 个信源没有抓取成功，这些来源的新闻可能有遗漏：${bad.slice(0, 12).map(x => `${x.n}（${x.st}）`).join("、")}${bad.length > 12 ? " 等" : ""}。` : `上次更新时 ${s.sources} 个信源全部抓取成功。`;
-  $("#srct").innerHTML = [...M.src].sort((a, b) => b.n72 - a.n72).map(x => `<tr><td data-l="信源">${esc(x.n)}</td><td data-l="地区">${esc(x.r)}</td><td data-l="语言">${esc(x.l)}</td><td data-l="类型">${esc(x.k)}</td><td data-l="上次抓取">${x.ok ? "成功" : esc(x.st)}</td><td data-l="近三天入选">${x.n72}</td></tr>`).join("");
 }
 
 // ---------- 复制
@@ -241,12 +228,13 @@ async function boot(saved) {
     $("#when").textContent = "";
     $("#hl").textContent = location.protocol === "file:" ? "请通过网址打开本页" : "新闻数据没有载入成功";
     $("#lede").textContent = location.protocol === "file:" ? "浏览器不允许直接打开的本地网页读取数据。在项目文件夹里运行 python3 run.py serve 即可预览。" : "请检查网络后刷新页面。";
-    $(".chip").hidden = $(".brief").hidden = $("#top").hidden = $("#gpu").hidden = $("#all").hidden = $("#src").hidden = true;
+    $(".chip").hidden = $(".brief").hidden = $("#top").hidden = $("#gpu").hidden = $("#all").hidden = true;
     return;
   }
   E.forEach(e => byId[e.id] = e); M.tracks.forEach(t => track[t.id] = t);
   if (saved && saved.F) Object.assign(F, saved.F);
-  hero(); tops(); band(); zones(); controls(); sync(); feed(); about(); route();
+  if (HOSTED) $("#rss").remove();
+  hero(); tops(); band(); zones(); controls(); sync(); feed(); route();
   setInterval(async () => {                      // 页面开着时，每 10 分钟看一眼有没有新一期
     if (document.hidden) return;
     try { if ((await get("data/meta.json")).b !== M.b) $("#fresh").hidden = false; } catch {}

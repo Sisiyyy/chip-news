@@ -9,21 +9,41 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="芯闻速递：全球芯片与 GPU 新闻">
 <meta property="og:description" content="美参议院通过芯片出口管制法案，众议院将表决。美国从立法、实体清单到芯片追踪规则收紧对华先进芯片管制，英伟达的海外云客户成为审查焦点。与此同时，AI 需求使内存供应保持紧张，存储、硅晶圆和封装基板厂商相继扩产或提价。">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14171a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0c3c50" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b2a37" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="芯闻速递" href="feed.xml">
 <link rel="preload" href="fonts/mast.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-cngpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/><path d="M12 8.4l1.1 2.1 2.3.3-1.7 1.6.4 2.3-2.1-1.1-2.1 1.1.4-2.3-1.7-1.6 2.3-.3z"/></symbol>
+  <symbol id="i-asic" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/><path d="M12 8.6l3.4 3.4-3.4 3.4-3.4-3.4z"/></symbol>
+  <symbol id="i-gaming" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="11" rx="2"/><circle cx="8" cy="11.5" r="3"/><circle cx="16" cy="11.5" r="3"/><path d="M6 17v2h8v-2"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="7" rx="1.5"/><rect x="4" y="13.5" width="16" height="7" rx="1.5"/><path d="M8 7h.01M8 17h.01M12 7h5M12 17h5"/></symbol>
+  <symbol id="i-memory" viewBox="0 0 24 24"><rect x="2" y="6.5" width="20" height="9.5" rx="1.5"/><path d="M5.5 9.5h3v3.5h-3zM10.5 9.5h3v3.5h-3zM15.5 9.5h3v3.5h-3zM5 16v2.5M9 16v2.5M13 16v2.5M17 16v2.5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><circle cx="4.5" cy="12" r="2.5"/><circle cx="19.5" cy="12" r="2.5"/><path d="M7 12h1.5l1.8-5 3.4 10 1.8-5H17"/></symbol>
+  <symbol id="i-packaging" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-foundry" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.5 7.5h9v9h-9zM10.5 7.5v9M13.5 7.5v9M7.5 10.5h9M7.5 13.5h9"/></symbol>
+  <symbol id="i-equipment" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="4.5" rx="1"/><path d="M12 7v2.5"/><ellipse cx="12" cy="11.5" rx="5" ry="1.8"/><path d="M9 13.3l3 4.7 3-4.7M5 20.5h14"/></symbol>
+  <symbol id="i-eda" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6h4l3 6h3M7 18h4l3-6"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="11.5" rx="1.5"/><rect x="10" y="8.2" width="4" height="4" rx=".6"/><path d="M2 19.5h20"/></symbol>
+  <symbol id="i-policy" viewBox="0 0 24 24"><path d="M3 9.5L12 4l9 5.5zM5.5 10v8M10 10v8M14 10v8M18.5 10v8M3 20.5h18"/></symbol>
+  <symbol id="i-capital" viewBox="0 0 24 24"><path d="M3 20.5h18M4 16l5-5 4 3 7-7M15 7h5v5"/></symbol>
+  <symbol id="i-research" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L5.2 18a2 2 0 0 0 1.8 3h10a2 2 0 0 0 1.8-3L14 9.5V3M7.5 15h9"/></symbol>
+  <symbol id="i-all" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></symbol>
+</svg>
 <a class="skip" href="#all">跳到全部新闻</a>
 
 <header class="rule"><div class="mast wrap">
   <a class="name" href="#home">芯闻速递</a>
   <p class="tag">全球芯片与 GPU 新闻</p>
   <nav class="scroll" aria-label="栏目">
-    <a href="#top">头条</a><a href="#gpu">GPU 专区</a><a href="#all">全部新闻</a><a href="#src">信源</a>
+    <a href="#top">头条</a><a href="#gpu">GPU 专区</a><a href="#all">全部新闻</a>
   </nav>
 </div></header>
 
@@ -40,7 +60,6 @@
         <p id="scale" class="scale" aria-hidden="true"></p>
       </div>
       <div class="pkg" id="pkg"></div>
-      <p class="note" id="heatnote"></p>
     </div>
     <div class="brief">
       <ul id="bul"></ul>
@@ -60,11 +79,11 @@
     </div>
   </section>
 
-  <section id="gpu" class="wrap sec">
+  <section id="gpu" class="paper"><div class="wrap sec">
     <h2>GPU 专区</h2>
     <p class="intro" id="gpuline"></p>
     <div class="zones" id="zones"></div>
-  </section>
+  </div></section>
 
   <section id="all" class="wrap sec">
     <h2>全部新闻</h2>
@@ -86,20 +105,9 @@
     </div>
   </section>
 
-  <section id="src" class="wrap sec">
-    <h2>信源与编辑方法</h2>
-    <dl class="stat" id="stat"></dl>
-    <div class="how">
-      <p><b>怎么来的。</b>程序定时读取公开的 RSS、官方公告和媒体网站的公开列表页，把说同一件事的多语种报道合并为一条，再由 AI 模型<span id="model"></span>写成中文。发生时间、报道家数、原文链接由程序从原始数据算出，不经模型改写；稿件里的数字会逐一与原文比对，对不上的重写或删去。</p>
-      <p><b>怎么看可信度。</b>“官方信源”指企业公告、监管文件或新闻稿；“单一信源”指目前只有一家媒体报道；“传闻”指消息来自爆料或匿名人士，未经证实。报道家数多只说明受关注，不等于已被证实。</p>
-      <p><b>请留意。</b>中文标题、摘要、要点和解读由 AI 生成，可能有误，引用前请核对原文。本站不构成投资建议。新闻版权归各媒体所有，本站只展示标题、自写摘要和原文链接。</p>
-    </div>
-    <p id="gap" class="gap"></p>
-    <details id="srcd"><summary>查看全部信源</summary><div class="scroll"><table class="stack"><thead><tr><th>信源</th><th>地区</th><th>语言</th><th>类型</th><th>上次抓取</th><th>近三天入选</th></tr></thead><tbody id="srct"></tbody></table></div></details>
-  </section>
 </main>
 
-<footer class="wrap foot"><p>芯闻速递 · AI 编辑，以原文为准<span id="rss"> · <a href="feed.xml">RSS 订阅</a></span></p></footer>
+<footer class="foot"><div class="wrap"><p class="fl">芯闻速递</p><p>中文稿由 AI 编辑，可能有误，以原文为准。新闻版权归原媒体所有。<span id="rss"> · <a href="feed.xml">RSS 订阅</a></span></p></div></footer>
 
 <button type="button" id="fresh" class="fresh" hidden>有新内容，点此刷新</button>
 <div id="shade" class="shade" hidden></div>
