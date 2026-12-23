@@ -1797,7 +1797,8 @@
   "core": true,
   "weight": 2,
   "page": "huxiu\\.com/article/\\d+\\.html$",
-  "tz": "+08:00"
+  "tz": "+08:00",
+  "timeout": 30
  },
  {
   "id": "wb-latepost",
@@ -1810,18 +1811,6 @@
   "weight": 2,
   "page": "/news/detail/\\d+\\.html$",
   "title": "(?s)class=\"post-text\">\\s*【?([^】<]{6,120})",
-  "tz": "+08:00"
- },
- {
-  "id": "elecfans",
-  "name": "电子发烧友网",
-  "url": "https://www.elecfans.com/news/",
-  "lang": "zh",
-  "region": "CN",
-  "kind": "trade",
-  "core": false,
-  "weight": 1,
-  "page": "elecfans\\.com/d/\\d+\\.html$",
   "tz": "+08:00"
  },
  {
