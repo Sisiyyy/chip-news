@@ -539,7 +539,7 @@ class Reports(unittest.TestCase):
         self.assertNotIn("NAND", user)                                                    # 和 GPU 无关的存储新闻不要
         md = (reports.SITE / "data" / r["f"]).read_text()
         self.assertTrue(md.startswith("# GPU 周度研究报告_20261221\n\n## 执行摘要\n"))           # 标题下面直接是正文，没有说明段
-        self.assertTrue(md.rstrip().endswith("的公开报道生成。"))
+        self.assertNotIn("AI", md)                                                         # 文件里不放 AI 说明（用户要求）
         self.assertIn('quadrantChart\n    title 关注度与确定性\n    x-axis "确定性低" --> "确定性高"', md)      # 中文补上双引号 Mermaid 才能画；象限图标题例外
         self.assertIn('    "数据中心 GPU": [0.7, 0.9]', md)
         self.assertIn("    A[份额达 40%] --> B[出货 12 万片]\n```", md)                      # 合格的图原样保留

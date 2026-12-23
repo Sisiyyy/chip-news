@@ -359,8 +359,7 @@ def make(state: dict, llm, t: dt.datetime) -> dict | None:
     body = re.sub(r"\x00(\d+)\x00", lambda m: charts[int(m.group(1))], body)
     base = (os.environ.get("CHIP_SITE_URL") or "").rstrip("/")
     title = nocite(r["title"]).rstrip("。")
-    md = "\n\n".join([f"# GPU 周度研究报告_{date:%Y%m%d}", body, _refs(evs, used, base + "/" if base else ""),
-                      f"本报告由 AI 根据 {span}的公开报道生成。"]) + "\n"
+    md = "\n\n".join([f"# GPU 周度研究报告_{date:%Y%m%d}", body, _refs(evs, used, base + "/" if base else "")]) + "\n"
     _dir().mkdir(parents=True, exist_ok=True)
     (_dir() / f"{rid}.md").write_text(md, encoding="utf-8")
     words = len(re.sub(r"```mermaid.*?```", "", body, flags=re.S))
