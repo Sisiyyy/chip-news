@@ -249,6 +249,13 @@ class Pages(unittest.TestCase):
         items, _, total = pages.fetch(self.src | {"core": True}, {}, self.since)
         self.assertEqual(([i["title"] for i in items], total, "/n/4" in self.srv.hits), (["页面标题"], 2, False))
 
+    def test_title_pattern(self):
+        """微博这类页面，链接里混着用户名、时间和点赞数：按 title 规则只取正文开头的标题。"""
+        self.routes["/list"] = f'<a href="/n/7"><div class="uname">某号</div><div class="time">{(self.t - dt.timedelta(hours=1)).astimezone(common.BJT):%Y-%m-%d %H:%M}</div><div class="post-text">【英伟达新款 GPU 开始量产】据悉首批出货</div><span>20</span></a>'
+        self.routes["/n/7"] = "<p>英伟达新款 GPU 开始量产，首批产品本月出货，主要供应数据中心客户。</p>"
+        items, _, _ = pages.fetch(self.src | {"title": r'(?s)class="post-text">\s*【?([^】<]{6,120})'}, {}, self.since)
+        self.assertEqual([i["title"] for i in items], ["英伟达新款 GPU 开始量产"])
+
     def test_body_without_p_tags(self):
         html = "<div>导航</div><div class=x><div>芯片正持续向更大算力和更高集成度演进，先进封装已成为延续性能提升的关键路径，各家都在扩产。</div></div>"
         self.assertIn("关键路径", pages.paragraphs(html, 500))
@@ -436,8 +443,13 @@ class WeChat(unittest.TestCase):
         self.fill(done=0)
         self.assertIn("扫码登录", wechat.export(str(self.d)))
         self.assertFalse((self.d / "state/wechat.json").exists())             # 从没登录过，就不在网站上留下一排失败的信源
+        self.db.execute("INSERT INTO app_settings VALUES('account_issue','risk_control')")
+        self.db.commit()
+        self.assertIn("不要反复扫码", wechat.export(str(self.d)))              # 第一次取文章就被限制：要如实告诉用户，不能还让他扫码
+        self.assertFalse((self.d / "state/wechat.json").exists())
+        self.db.execute("DELETE FROM app_settings")
         self.db.execute("UPDATE sources SET last_success_at=?", (self.ago(1),))
-        for issue, said in (("auth_expired", "重新扫码"), ("risk_control", "不要反复重试")):
+        for issue, said in (("auth_expired", "重新扫码"), ("risk_control", "不要反复扫码重试")):
             self.db.execute("INSERT OR REPLACE INTO app_settings VALUES('account_issue',?)", (issue,))
             self.db.commit()
             self.assertIn(said, wechat.export(str(self.d)))

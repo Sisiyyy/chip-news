@@ -26,6 +26,8 @@ FILE = "wechat.json"
 STALE_HOURS, OFF_DAYS = 24, 7
 _CHIP = re.compile(r"芯|半导体|集成电路|电子|集微|存储|封测|晶圆|eda|eetop|semi|chip", re.I)      # 名字像专写芯片的号，筛选放宽一点
 _ISSUE = {"auth_expired": "微信读书登录已失效", "risk_control": "微信读书限制了访问"}
+_SAY = {"risk_control": "微信读书限制了这个账号，同步已经停下。建议关掉这个窗口，过几天再说，不要反复扫码重试",
+        "auth_expired": "微信读书登录已失效，请在打开的页面里重新扫码"}
 
 
 # ---------------------------------------------------------------- 在用户电脑上运行
@@ -70,17 +72,19 @@ def read(db: Path) -> list[dict]:
 
 def export(data: str) -> str:
     """把公众号文章写进 state/wechat.json，返回给用户看的一句话。内容没变就不重写，免得反复上传。"""
-    accounts = read(Path(data) / "wechat_mp.db")
-    if not accounts:
-        return "还没有取到文章。请在打开的页面里用微信扫码登录，登录后会自动开始同步"
+    db = Path(data) / "wechat_mp.db"
+    accounts = read(db)
+    if not accounts:          # 一次都没成功过：可能还没扫码，也可能一开始就被限制了
+        with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True, timeout=10)) as c:
+            issue = (c.execute("SELECT value FROM app_settings WHERE key='account_issue'").fetchone() or [""])[0]
+        return _SAY.get(issue) or "还没有取到文章。请在打开的页面里用微信扫码登录，登录后会自动开始同步"
     old, t = load(STATE / FILE) or {}, now()
     if accounts != old.get("accounts") or t - from_iso(old["time"]) > dt.timedelta(hours=STALE_HOURS / 4):
         save(STATE / FILE, dict(time=iso(t), accounts=accounts), lines=True)
     bad = Counter(a["status"] for a in accounts if a["status"])
-    if _ISSUE["risk_control"] in bad:
-        return "微信读书限制了这个账号，同步已经停下。先不要反复重试"
-    if _ISSUE["auth_expired"] in bad:
-        return "微信读书登录已失效，请在打开的页面里重新扫码"
+    for k in ("risk_control", "auth_expired"):
+        if _ISSUE[k] in bad:
+            return _SAY[k]
     return f"{len(accounts)} 个公众号，近三天有 {sum(len(a['items']) for a in accounts)} 篇芯片文章" + "".join(f"；{n} 个{s}" for s, n in bad.items())
 
 

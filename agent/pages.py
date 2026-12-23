@@ -1,6 +1,7 @@
 """读网页：没有 RSS 的媒体从列表页找新文章，重要事件取正文片段。先看 robots.txt，不允许就不读。
 
 信源配置里有 page 字段的走这里：url 是列表页或站点地图，page 是文章网址的正则，tz 是网站所用的时区。
+链接里混着用户名、时间等文字时（如微博），title 给一个正则，从链接里取出标题。
 每个网站每轮只打开没看过的文章，最多 OPEN_PER_RUN 篇，一篇一篇来。
 """
 from __future__ import annotations
@@ -41,7 +42,7 @@ def _when(text: str, tz: str, t: dt.datetime) -> dt.datetime | None:
     return None
 
 
-def links(page: str, base: str, pattern: str, tz: str, t: dt.datetime) -> list[tuple[str, str, dt.datetime | None]]:
+def links(page: str, base: str, pattern: str, tz: str, t: dt.datetime, title_re: str = "") -> list[tuple[str, str, dt.datetime | None]]:
     """从列表页或站点地图取 (网址, 标题, 时间)，保持页面上的顺序；站点地图按更新时间从新到旧。"""
     if "<loc>" in page:
         rows = [(html.unescape(u), "", parse_date(m) if m else None)
@@ -52,7 +53,7 @@ def links(page: str, base: str, pattern: str, tz: str, t: dt.datetime) -> list[t
         url = urljoin(base, html.unescape(m[2].strip()))
         if not re.search(pattern, url):
             continue
-        head = re.search(r"(?is)<h[1-6]\b[^>]*>(.*?)</h[1-6]>", m[4])
+        head = (re.search(title_re, m[4]) if title_re else None) or re.search(r"(?is)<h[1-6]\b[^>]*>(.*?)</h[1-6]>", m[4])
         attr = re.search(r'(?i)\btitle\s*=\s*["\']([^"\']{8,})["\']', m[1] + m[3])
         text = strip_html(head[1]) if head else html.unescape(attr[1]).strip() if attr else strip_html(m[4])
         name, d = out.get(url, ("", None))
@@ -121,7 +122,7 @@ def fetch(src: dict, cache: dict, since: dt.datetime) -> tuple[list[dict], dict,
     t0, t, tz, core = time.time(), now(), src.get("tz") or "+08:00", src["core"]
     if not allowed(src["url"]):
         raise PageError("robots.txt 不允许或读不到")
-    found = links(get_html(src["url"], src.get("timeout") or 15), src["url"], src["page"], tz, t)
+    found = links(get_html(src["url"], src.get("timeout") or 15), src["url"], src["page"], tz, t, src.get("title", ""))
     if not found:
         raise PageError("列表页结构有变")
     seen = list(cache.get("seen") or [])

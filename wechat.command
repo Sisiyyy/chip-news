@@ -50,7 +50,9 @@ if [ "$(cat "$APP/ready" 2>/dev/null || true)" != "$COMMIT" ]; then
   git -C "$APP/app" checkout -q FETCH_HEAD
   "$PY" -m venv "$APP/venv"
   grep -v '^playwright' "$APP/app/requirements.txt" >"$APP/requirements.txt"      # 不装它附带的浏览器，只有识别个别链接时才用得到
-  "$APP/venv/bin/python" -m pip install -q --disable-pip-version-check --only-binary :all: -r "$APP/requirements.txt"
+  # 官网下载的 Python 没装证书时，pip 默认的证书校验会失败，改用 pip 自带的证书包
+  CERT="$("$APP/venv/bin/python" -c 'from pip._vendor import certifi; print(certifi.where())' 2>/dev/null || true)"
+  "$APP/venv/bin/python" -m pip install -q --disable-pip-version-check --only-binary :all: ${CERT:+--cert "$CERT"} -r "$APP/requirements.txt"
   echo "$COMMIT" >"$APP/ready"
 fi
 
