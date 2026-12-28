@@ -459,6 +459,8 @@ def dedupe(state: dict, llm, t: dt.datetime) -> list[str]:
                 state["articles"][aid]["ev"] = keep["id"]
                 if aid not in keep["arts"]:
                     keep["arts"].append(aid)
+            if old.get("a4c") and not keep.get("a4c"):
+                keep["a4c"] = old["a4c"]
             log(f"    合并重复事件：{old['title'][:36]} → {keep['title'][:36]}")
         _refresh(keep, state)
         changed.append(keep["id"])

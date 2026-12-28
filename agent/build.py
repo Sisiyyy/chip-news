@@ -12,7 +12,7 @@ from collections import Counter
 from email.utils import format_datetime
 from html import escape
 
-from . import taxonomy as tx, wechat, xposts
+from . import taxonomy as tx, themes, wechat, xposts
 from .common import BJT, SITE, from_iso, iso, load, log, now, save
 from .editor import score
 
@@ -29,6 +29,8 @@ def _event(e: dict, t: dt.datetime) -> dict:
                cf=e["confidence"], o=e["outlets"], rg=e["regions"], f=e["first"], l=e["last"], sc=round(score(e, t), 1), lv=e["level"], src=e["sources"])
     if e["rumor"]:
         out["r"] = 1
+    if e.get("a4c"):
+        out["a"] = e["a4c"]                   # AI for Chips 的方向
     return {k: v for k, v in out.items() if v not in ("", [], None)}
 
 
@@ -103,7 +105,7 @@ def build(state: dict, t: dt.datetime, info: dict) -> dict:
                 co={c: dict(n=tx.COMPANIES[c]["zh"], a=co.get(c, 0)) for c in sorted(used, key=lambda c: -co.get(c, 0))}, region=REGION, lang=LANG,
                 stat=dict(events=len(evs), reports=sum(len(e["src"]) for e in evs), reports24=seen24, sources=len(src), ok=sum(s["ok"] for s in sources),
                           langs=len({s["lang"].split("-")[0] for s in src}), regions=len({s["region"] for s in src} - {"EU", "INT", "GLOBAL"}), raw=sum(e["lv"] == "raw" for e in evs)),
-                model=info.get("model", ""), src=sources)
+                model=info.get("model", ""), src=sources, a4c=[dict(id=k, n=v[0], k=v[1], d=v[2]) for k, v in themes.AREAS.items()])
     _records(data / "news.json", evs)
     save(data / "meta.json", meta)
     base = (os.environ.get("CHIP_SITE_URL") or "").rstrip("/")

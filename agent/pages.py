@@ -2,6 +2,7 @@
 
 信源配置里有 page 字段的走这里：url 是列表页或站点地图，page 是文章网址的正则，tz 是网站所用的时区。
 链接里混着用户名、时间等文字时（如微博），title 给一个正则，从链接里取出标题。
+文章页只写日期、不写钟点的网站，day 设为 true，按当天中午记；别的网站读不出钟点就不收，免得把旧文当新闻。
 每个网站每轮只打开没看过的文章，最多 OPEN_PER_RUN 篇，一篇一篇来。
 """
 from __future__ import annotations
@@ -22,6 +23,7 @@ _TAIL = re.compile(r"\s*(?:(?:20\d\d[-/.])?\d{1,2}[-/.]\d{1,2}(?:\s+\d{1,2}:\d\d
 _LEAD = re.compile(r"^\s*(?:20\d\d[-/.])?\d{1,2}[-/.]\d{1,2}\s+\d{1,2}:\d\d(?::\d\d)?\s+")
 _STAMP = re.compile(r'(?i)(?:published_time|datePublished|publish_?(?:date|time)|pubdate)\\?["\'][^<>{}]{0,60}?["\']\s*(20\d\d-\d\d-\d\d[T ][\d:.]{4,12}(?:Z|[+-]\d\d:?\d\d)?)')
 _FULL = re.compile(r"(20\d\d)\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?\s*(\d{1,2}):(\d\d)")
+_DAY = re.compile(r"(20\d\d)\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})")
 _SHORT = re.compile(r"(?<![\d./-])(\d{1,2})[-/月](\d{1,2})日?\s+(\d{1,2}):(\d\d)(?!\d)")
 _CODE = re.compile(r"(?is)<(script|style|noscript)\b[^>]*>.*?</\1>")
 
@@ -65,13 +67,16 @@ def links(page: str, base: str, pattern: str, tz: str, t: dt.datetime, title_re:
     return [(u, *v) for u, v in out.items()]
 
 
-def published(page: str, tz: str, t: dt.datetime) -> dt.datetime | None:
-    """文章页上的发布时间：先看结构化标记，再看正文里第一个带钟点的日期。"""
+def published(page: str, tz: str, t: dt.datetime, day: bool = False) -> dt.datetime | None:
+    """文章页上的发布时间：先看结构化标记，再看正文里第一个带钟点的日期；day=True 时再接受只有日期的写法。"""
     d = None
     if m := _STAMP.search(page):
         d = parse_date(m[1], None if re.search(r"(?:Z|[+-]\d\d:?\d\d)$", m[1]) else tz)
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", _CODE.sub(" ", page)))
     if d is None:
-        d = _when(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", _CODE.sub(" ", page))), tz, t)
+        d = _when(text, tz, t)
+    if d is None and day and (m := _DAY.search(text)):
+        d = parse_date("%s-%02d-%02dT12:00" % (m[1], int(m[2]), int(m[3])), tz)
     return d if d and d <= t + dt.timedelta(minutes=10) else None
 
 
@@ -142,7 +147,7 @@ def fetch(src: dict, cache: dict, since: dt.datetime) -> tuple[list[dict], dict,
         except Exception:
             continue                             # 没读到，下一轮再试
         seen.append(k)
-        when = published(page, tz, t) or d
+        when = published(page, tz, t, src.get("day", False)) or d
         if when is None:                         # 读不出时间就不收，免得把旧文当新闻
             continue
         timed += 1

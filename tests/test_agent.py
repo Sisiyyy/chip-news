@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from agent import build, cluster, collect, common, editor, llm, net, numbers, pages, reports, wechat, xposts  # noqa: E402
+from agent import build, cluster, collect, common, editor, llm, net, numbers, pages, reports, themes, wechat, xposts  # noqa: E402
 from agent import taxonomy as tx  # noqa: E402
 
 T = dt.datetime(2026, 12, 21, 4, 0, tzinfo=common.UTC)
@@ -256,6 +256,15 @@ class Pages(unittest.TestCase):
         items, _, _ = pages.fetch(self.src | {"title": r'(?s)class="post-text">\s*【?([^】<]{6,120})'}, {}, self.since)
         self.assertEqual([i["title"] for i in items], ["英伟达新款 GPU 开始量产"])
 
+    def test_date_only_pages(self):
+        """只写日期的官网新闻：打开 day 设置才收，按当天中午记；默认仍然不收。"""
+        d = (self.t - dt.timedelta(days=1)).astimezone(common.BJT)
+        self.routes["/list"] = '<a href="/n/8"><p>新一代芯片设计平台引入人工智能，覆盖仿真与验证</p></a>'
+        self.routes["/n/8"] = f"<h1>新一代芯片设计平台引入人工智能</h1><p>{d:%Y-%m-%d}</p><p>该平台把人工智能引入芯片设计的仿真与验证流程，用户可以更快完成签核。</p>"
+        self.assertEqual(pages.fetch(self.src | {"core": True}, {}, self.since)[0], [])
+        items, _, _ = pages.fetch(self.src | {"core": True, "day": True}, {}, self.since)
+        self.assertEqual([(i["date"].astimezone(common.BJT).strftime("%m-%d %H:%M")) for i in items], [d.strftime("%m-%d 12:00")])
+
     def test_body_without_p_tags(self):
         html = "<div>导航</div><div class=x><div>芯片正持续向更大算力和更高集成度演进，先进封装已成为延续性能提升的关键路径，各家都在扩产。</div></div>"
         self.assertIn("关键路径", pages.paragraphs(html, 500))
@@ -331,7 +340,7 @@ class XPosts(unittest.TestCase):
         # 第二轮：从上次的位置接着取，已有的不重复写
         first = self.asked[:]
         m, st2, _ = self.go(None)
-        self.assertEqual(([x[0] for x in m.asked if x[0] != "导读"], len(st2["events"])), ([], len(st["events"])))
+        self.assertEqual(([x[0] for x in m.asked if x[0] != "导读" and not x[0].startswith("AI for Chips")], len(st2["events"])), ([], len(st["events"])))
         self.assertGreater(self.asked[len(first)][1]["start_time"], first[0][1]["start_time"])
 
     def test_request(self):
@@ -466,7 +475,7 @@ class WeChat(unittest.TestCase):
         self.assertEqual([(h["ok"], h["window"], h["kept"]) for h in health], [(True, 2, 2)] * 2)
         read = []
         editor.article_text = lambda url: read.append(url) or ""
-        st = fresh(*arts, art(9, "Nvidia launches new GPU", outlet="b.com"))
+        st = fresh(*arts, art(9, "Nvidia launches new GPU", outlet="b.com", time=common.iso(self.t - dt.timedelta(hours=1))))
         m = FakeLLM(lambda u: {"events": [{"c": [i + 1 for i in range(len(u.split("【新条目】\n")[1].splitlines()))], "into": "", "track": "gpu", "imp": 5, "rumor": False}], "drop": []})
         m.cfg["fetch_text_importance"] = 4
         editor.write(st, m, editor.triage(st, m, common.now()))
@@ -575,6 +584,51 @@ class Reports(unittest.TestCase):
         self.st["events"] = {k: v for k, v in self.st["events"].items() if v["track"] != "gpu"}       # 只剩 7 条 GPU 稿件，不够一份周报
         self.assertIsNone(reports.make(self.st, m, T))
         self.assertEqual(m.asked, [])
+
+
+class AIForChips(unittest.TestCase):
+    """AI for Chips：模型判断新事件，判断过的不再问；不用模型时按关键词；网站数据里带方向。"""
+
+    def events(self):
+        mk = lambda i, t, s="": dict(id=f"e{i}", title=t, summary=s, track="eda", imp=2, level="brief")
+        return {e["id"]: e for e in (mk(1, "新思科技发布 AI 驱动的验证工具"), mk(2, "英伟达发布新一代 AI 加速器"), mk(3, "台积电用机器学习分析缺陷，良率提升"), mk(4, "旧事件", "早就判断过"),
+                                                mk(5, "三星扩产 HBM", "新产线明年投产"))}
+
+    def test_model(self):
+        st = {"events": self.events()}
+        st["events"]["e4"]["a4c"] = ""
+        m = FakeLLM(lambda u: {"hits": [{"n": 1, "area": "design"}, {"n": 3, "area": "fab"}, {"n": 9, "area": "lab"}]})
+        self.assertEqual(themes.tag(st, m), 2)
+        self.assertEqual({k: e["a4c"] for k, e in st["events"].items()}, {"e1": "design", "e2": "", "e3": "fab", "e4": "", "e5": ""})
+        self.assertNotIn("旧事件", m.asked[0][2])                                      # 判断过的不再问
+        self.assertNotIn("三星扩产", m.asked[0][2])                                    # 连 AI 都没提的不问模型
+        self.assertEqual(themes.tag(st, FakeLLM()), 0)
+        st2 = {"events": self.events()}
+        themes.tag(st2, FakeLLM(None))                                                   # 模型没答上：留到下一轮
+        self.assertNotIn("a4c", st2["events"]["e1"])
+
+    def test_rules_without_model(self):
+        st, m = {"events": self.events()}, FakeLLM()
+        m.on = False
+        themes.tag(st, m)
+        self.assertEqual([st["events"][k]["a4c"] for k in ("e1", "e2", "e3", "e5")], ["design", "", "fab", ""])
+        self.assertEqual(themes.rule("Google DeepMind 用 AlphaChip 设计 TPU 布局"), "design")
+
+    def test_site_data(self):
+        with tempfile.TemporaryDirectory() as d:
+            old, build.SITE = build.SITE, Path(d)
+            try:
+                st = fresh(art(1, "Synopsys launches AI-driven EDA for chip verification", outlet="a.com"))
+                m = FakeLLM()
+                m.on = False
+                editor.write(st, m, editor.triage(st, m, T))
+                themes.tag(st, m)
+                build.build(st, T, {})
+                ev = json.loads((Path(d) / "data/news.json").read_text())
+                meta = json.loads((Path(d) / "data/meta.json").read_text())
+                self.assertEqual((ev[0].get("a"), [a["id"] for a in meta["a4c"]]), ("design", ["design", "fab", "test", "lab"]))
+            finally:
+                build.SITE = old
 
 
 class Clustering(unittest.TestCase):

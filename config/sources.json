@@ -2587,6 +2587,60 @@
   "weight": 2
  },
  {
+  "id": "arxiv-a4c",
+  "name": "arXiv·AI 用于芯片设计",
+  "url": "https://export.arxiv.org/api/query?search_query=%28abs:%22chip%20design%22%20OR%20abs:Verilog%20OR%20abs:RTL%20OR%20abs:%22logic%20synthesis%22%20OR%20abs:%22physical%20design%22%20OR%20abs:lithography%20OR%20abs:EDA%29%20AND%20%28abs:LLM%20OR%20abs:%22large%20language%22%20OR%20abs:%22reinforcement%20learning%22%20OR%20abs:%22machine%20learning%22%20OR%20abs:agent%29&sortBy=submittedDate&sortOrder=descending&max_results=40",
+  "lang": "en",
+  "region": "INT",
+  "kind": "research",
+  "core": true,
+  "weight": 1,
+  "wide": true
+ },
+ {
+  "id": "primarius",
+  "name": "概伦电子",
+  "url": "https://www.primarius-tech.com/aboutus/news.html",
+  "lang": "zh",
+  "region": "CN",
+  "kind": "official",
+  "core": true,
+  "weight": 2,
+  "page": "/aboutus/news/[\\w-]+\\.html$",
+  "tz": "+08:00",
+  "day": true
+ },
+ {
+  "id": "eejournal",
+  "name": "EE Journal",
+  "url": "https://www.eejournal.com/feed/",
+  "lang": "en",
+  "region": "US",
+  "kind": "trade",
+  "core": true,
+  "weight": 1
+ },
+ {
+  "id": "deepmind",
+  "name": "Google DeepMind 博客",
+  "url": "https://deepmind.google/blog/rss.xml",
+  "lang": "en",
+  "region": "GB",
+  "kind": "research",
+  "core": false,
+  "weight": 2
+ },
+ {
+  "id": "google-research",
+  "name": "Google Research 博客",
+  "url": "https://research.google/blog/rss/",
+  "lang": "en",
+  "region": "US",
+  "kind": "research",
+  "core": false,
+  "weight": 1
+ },
+ {
   "id": "nat-elec",
   "name": "Nature Electronics",
   "url": "https://www.nature.com/natelectron.rss",

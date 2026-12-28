@@ -20,7 +20,7 @@ import sys
 import time
 import webbrowser
 
-from agent import build, collect, editor, reports, wechat, xposts
+from agent import build, collect, editor, reports, themes, wechat, xposts
 from agent import taxonomy as tx
 from agent.common import CONFIG, SITE, STATE, from_iso, iso, load, log, now, save
 from agent.llm import LLM
@@ -93,6 +93,7 @@ def update(args) -> int:
             st["deduped"] = iso(t)
             if again:
                 editor.write(st, llm, again)
+        themes.tag(st, llm)                    # AI for Chips：给新事件打标签
         old = st.get("digest")
         top = max((st["events"][e]["imp"] for e in added if e in st["events"]), default=0)
         age = (t - from_iso(old["time"])).total_seconds() / 3600 if old and old.get("ai") else 999

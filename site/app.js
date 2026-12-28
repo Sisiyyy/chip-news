@@ -78,6 +78,19 @@ function zones() {
   }).join("");
 }
 
+// ---------- AI for Chips：用 AI 设计、验证、制造和测试芯片，按方向分栏
+const a4cText = (e) => `${esc(near(e.f))}　${e.r ? "传闻　" : ""}${e.o > 1 ? e.o + " 家报道" : e.cf === "official" ? "官方信源" : "单一信源"}`;
+function aichips() {
+  const all = E.filter(e => e.a);
+  if (!all.length || !M.a4c) return;
+  $("#a4cz").innerHTML = M.a4c.map(a => {
+    const list = all.filter(e => e.a === a.id), best = [...list].sort((x, y) => y.sc - x.sc).slice(0, 5);
+    return `<div class="z w"><h3>${bd(a.k)}<span>${esc(a.n)}</span>${list.length ? `<button type="button" data-k="A4C:${a.id}">全部 ${list.length} 条</button>` : ""}</h3>` +
+      (best.map(e => `<a href="#${e.id}">${esc(e.t)}<small>${a4cText(e)}</small></a>`).join("") || '<p class="none">近几天没有这方面的报道。</p>') + "</div>";
+  }).join("");
+  $("#a4c").hidden = false;
+}
+
 // ---------- GPU 研究报告：网站上只放摘要，完整版下载
 function reports(list) {
   if (!Array.isArray(list) || !list.length) return;
@@ -94,7 +107,7 @@ function reports(list) {
 // ---------- 全部新闻
 const hay = e => e._h || (e._h = [e.t, e.s, ...(e.p || []), ...(e.tg || []), ...(e.c || []).map(coName), ...(e.c || []), track[e.k].n, ...e.src.map(s => s.t + " " + s.n)].join(" ").toLowerCase());
 function match(e, skipTrack) {
-  if (!skipTrack && F.k && (F.k === "GPU" ? !track[e.k].g : e.k !== F.k)) return false;
+  if (!skipTrack && F.k && (F.k === "GPU" ? !track[e.k].g : F.k === "A4C" ? !e.a : F.k.startsWith("A4C:") ? e.a !== F.k.slice(4) : e.k !== F.k)) return false;
   if (F.c && !(e.c || []).includes(F.c)) return false;
   if (F.r && !(e.rg || []).includes(F.r)) return false;
   if (F.h !== "999" && Date.parse(M.v) - Date.parse(e.l) > F.h * HOUR) return false;
@@ -109,9 +122,10 @@ function feed() {
   const pool = E.filter(e => match(e, true)), n = {};
   pool.forEach(e => n[e.k] = (n[e.k] || 0) + 1);
   const gn = M.tracks.filter(t => t.g).reduce((s, t) => s + (n[t.id] || 0), 0);
-  const b = (k, name, c) => `<button type="button" data-k="${k}" aria-pressed="${F.k === k}">${ic(k === "" ? "all" : k === "GPU" ? "gpu" : k)}<em>${esc(name)}</em><span>${c}</span></button>`;
+  const b = (k, name, c) => `<button type="button" data-k="${k}" aria-pressed="${F.k === k}">${ic(k === "" ? "all" : k === "GPU" ? "gpu" : k === "A4C" ? "eda" : k)}<em>${esc(name)}</em><span>${c}</span></button>`;
+  const an = pool.filter(e => e.a).length;
   const keep = $("#tracks").scrollLeft;
-  $("#tracks").innerHTML = b("", "全部", pool.length) + b("GPU", "GPU 与算力合集", gn) + "<hr>" + M.tracks.filter(t => t.g).map(t => b(t.id, t.n, n[t.id] || 0)).join("") + "<hr>" + M.tracks.filter(t => !t.g).map(t => b(t.id, t.n, n[t.id] || 0)).join("");
+  $("#tracks").innerHTML = b("", "全部", pool.length) + b("GPU", "GPU 与算力合集", gn) + (an ? b("A4C", "AI for Chips", an) : "") + "<hr>" + M.tracks.filter(t => t.g).map(t => b(t.id, t.n, n[t.id] || 0)).join("") + "<hr>" + M.tracks.filter(t => !t.g).map(t => b(t.id, t.n, n[t.id] || 0)).join("");
   $("#tracks").scrollLeft = keep;
   listed = E.filter(e => match(e));
   let html = "", day = "";
@@ -247,7 +261,7 @@ async function boot(saved) {
   E.forEach(e => byId[e.id] = e); M.tracks.forEach(t => track[t.id] = t);
   if (saved && saved.F) Object.assign(F, saved.F);
   if (HOSTED) $("#rss").remove();
-  hero(); tops(); band(); zones(); controls(); sync(); feed(); route();
+  hero(); tops(); band(); zones(); aichips(); controls(); sync(); feed(); route();
   get("data/reports.json").then(reports).catch(() => {});      // 还没有报告时这一栏不显示
   setInterval(async () => {                      // 页面开着时，每 10 分钟看一眼有没有新一期
     if (document.hidden) return;
