@@ -171,10 +171,10 @@ def _line(i: int, g: list[dict]) -> str:
     return f"{i}|{len({a['outlet'] for a in g})}{'官' if any(_is_official(a) for a in g) else ''}|{','.join(co)}|{' ¦ '.join(titles)}"
 
 
-def triage(state: dict, llm, t: dt.datetime) -> list[str]:
-    """把未归档的文章归入事件，返回新建或有变化的事件 id。"""
+def triage(state: dict, llm, t: dt.datetime, hours: int = 72) -> list[str]:
+    """把未归档的文章归入事件，返回新建或有变化的事件 id。hours：只看这么多小时以内的文章（补回历史时放宽）。"""
     A, E = state["articles"], state["events"]
-    since = iso(t - dt.timedelta(hours=72))
+    since = iso(t - dt.timedelta(hours=hours))
     pool = [a for a in A.values() if a["time"] >= since and not a.get("drop") and (a["excerpt"] or not a.get("x"))]      # 存过盘的 X 帖子已没有原文，不参与比对
     touched: set[str] = set()
 
@@ -500,9 +500,11 @@ def make_digest(state: dict, llm, t: dt.datetime) -> dict | None:
 
 # ---------------------------------------------------------------- 清理
 
-def prune(state: dict, t: dt.datetime, keep_days: int) -> None:
+def prune(state: dict, t: dt.datetime, keep_days: int, a4c_days: int = 0) -> None:
+    """删掉 keep_days 天没有新报道的事件；AI for Chips 的事件留 a4c_days 天，专栏能攒下几个月的内容。"""
     cut = iso(t - dt.timedelta(days=keep_days))
-    state["events"] = {k: e for k, e in state["events"].items() if e.get("last", "") >= cut}
+    cut2 = iso(t - dt.timedelta(days=max(keep_days, a4c_days)))
+    state["events"] = {k: e for k, e in state["events"].items() if e.get("last", "") >= (cut2 if e.get("a4c") else cut)}
     keep = {i for e in state["events"].values() for i in e["arts"]}
     state["articles"] = {k: a for k, a in state["articles"].items() if k in keep or a["time"] >= cut}
     for a in state["articles"].values():

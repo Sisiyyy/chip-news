@@ -4,6 +4,7 @@
  "tagline": "全球芯片与 GPU 新闻",
  "lookback_hours": 72,
  "keep_days": 7,
+ "a4c_keep_days": 90,
  "tracks": [
   {
    "id": "gpu",

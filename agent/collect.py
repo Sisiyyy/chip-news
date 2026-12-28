@@ -143,6 +143,17 @@ def fetch_source(src: dict, cache: dict, since: dt.datetime, meter: xposts.Meter
     return res
 
 
+def article(src: dict, it: dict, d: dt.datetime, known_time: bool = True) -> dict:
+    """把信源里的一个条目变成文章记录。key 用来认出不同网址的同一篇文章，会存盘，X 的帖子不能带原文。"""
+    aid = digest(canonical(it["url"]))
+    home = src.get("outlet") or outlet(it["url"])
+    key = home + "|" + (aid if src.get("x") else re.sub(r"\W+", "", norm(it["title"]))[:80])
+    text = it["title"] + " \n " + it["excerpt"][:600]
+    return dict(id=aid, key=key, title=it["title"], url=it["url"], excerpt=it["excerpt"], time=iso(d), time_known=known_time,
+                src=src["id"], name=src["name"], lang=it.get("lang") or src["lang"], region=src["region"], kind=src["kind"], weight=src["weight"],
+                outlet=home, co=tx.companies(text), **({"x": 1, "label": it["label"]} if src.get("x") else {}))
+
+
 def collect(sources: list[dict], state: dict, since: dt.datetime, workers: int = 40) -> tuple[list[dict], list[dict]]:
     """返回 (新文章, 信源健康报告)。state['articles'] 里已有的网址会跳过。"""
     http_cache = state.setdefault("http", {})
@@ -183,18 +194,12 @@ def collect(sources: list[dict], state: dict, since: dt.datetime, workers: int =
                 continue
             if tx.relevance(it["title"], it["excerpt"], src["core"], src.get("wide", False)) < 3:
                 continue
-            aid = digest(canonical(it["url"]))
-            home = src.get("outlet") or outlet(it["url"])
-            key = home + "|" + (aid if src.get("x") else re.sub(r"\W+", "", norm(it["title"]))[:80])      # 会存盘，X 的帖子不能带原文
-            if aid in known or aid in fresh or key in titles:
-                kept += 1
-                continue
-            titles.add(key)
+            a = article(src, it, d, known_time)
             kept += 1
-            text = it["title"] + " \n " + it["excerpt"][:600]
-            fresh[aid] = dict(id=aid, key=key, title=it["title"], url=it["url"], excerpt=it["excerpt"], time=iso(d), time_known=known_time,
-                              src=src["id"], name=src["name"], lang=it.get("lang") or src["lang"], region=src["region"], kind=src["kind"], weight=src["weight"],
-                              outlet=home, co=tx.companies(text), **({"x": 1, "label": it["label"]} if src.get("x") else {}))
+            if a["id"] in known or a["id"] in fresh or a["key"] in titles:
+                continue
+            titles.add(a["key"])
+            fresh[a["id"]] = a
         if r["ok"] and r["http"]:
             http_cache[src["id"]] = r["http"]
         health.append(dict(id=src["id"], ok=r["ok"], status=r["status"], total=r["total"], window=in_window, kept=kept, sec=r["sec"]))

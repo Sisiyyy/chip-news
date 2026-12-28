@@ -1,6 +1,6 @@
 # 芯闻速递
 
-全球芯片行业新闻网站，重点是 GPU 与 AI 算力。程序定时读取 260 个公开信源（26 个国家和地区、15 种语言），把说同一件事的报道合并成一条，用 Claude 写成中文稿，再生成一个纯静态网站。
+全球芯片行业新闻网站，重点是 GPU 与 AI 算力。程序定时读取 262 个公开信源（26 个国家和地区、15 种语言），把说同一件事的报道合并成一条，用 Claude 写成中文稿，再生成一个纯静态网站。
 
 ## 上线到公网
 
@@ -67,8 +67,10 @@ python3 -m unittest tests.test_agent
 网站上单独一栏，收录用 AI 来设计、验证、制造、封装和测试芯片的进展，分四个方向：设计与验证（AI 驱动的 EDA、大模型写 RTL、验证）、制造与良率（计算光刻、缺陷检测、工艺控制）、封装与测试、研究与工具（论文、专用模型、智能体）。为 AI 计算而造的芯片不算，那是 GPU 专区的事。
 
 - **怎么判断**：每轮更新后，把新事件中提到 AI 的那些交给模型判断属不属于、属于哪个方向；没提到 AI 的直接判否。不用模型时按关键词判断，误判会多一些。代码在 `agent/themes.py`。
-- **专门的信源**：arXiv 上“用 AI 设计芯片”的论文检索、EE Journal、Google DeepMind 和 Google Research 博客；新思科技、NVIDIA 开发者博客、Semiconductor Engineering、SemiWiki 等原有信源也会贡献内容。
-- **花费**：按 API 价格每轮约几美分。
+- **保留多久**：这一栏的事件保留 90 天（`config/watch.json` 的 `a4c_keep_days`），其他新闻只留 7 天。超过 7 天的单独存成 `data/a4c.json`，页面在首屏之后才载入，只出现在这一栏和它的筛选里，不混进全部新闻。
+- **补回历史**：`python3 run.py --a4c-backfill 90` 补回最近 90 天的内容，只需运行一次。来源是 Semiconductor Engineering、SemiWiki、EE Times、EDN、3D InCites、Semiconductor Digest、西门子 EDA 的两个博客、NVIDIA 博客和量子位的 WordPress 接口（能按日期列出文章，各站的 robots.txt 都允许），加上 arXiv 检索。取回的文章先由模型逐篇判断，只有属于这一栏的才归并、写稿。在云端运行：仓库的 Actions 页面 → 更新新闻 → Run workflow，在“补回 AI for Chips 最近多少天的内容”里填 90。
+- **专门的信源**：arXiv 上“用 AI 设计芯片”的论文检索、EE Journal、西门子 EDA 的 Calibre 和验证博客、Google DeepMind 和 Google Research 博客；新思科技、NVIDIA 开发者博客、Semiconductor Engineering、SemiWiki 等原有信源也会贡献内容。
+- **花费**：按 API 价格每轮约几美分；补回 90 天一次约 2 到 3 美元。
 
 ## GPU 研究报告
 

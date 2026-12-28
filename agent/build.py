@@ -86,6 +86,9 @@ def build(state: dict, t: dt.datetime, info: dict) -> dict:
     data = SITE / "data"
     evs = [_event(e, t) for e in state["events"].values() if e.get("title") and e.get("sources")]
     evs.sort(key=lambda e: e["f"], reverse=True)
+    cut = iso(t - dt.timedelta(days=tx.WATCH["keep_days"]))
+    arch = [e for e in evs if e.get("a") and e["l"] < cut]        # 只有 AI for Chips 的事件会留这么久，单独成文件，页面需要时才用
+    evs = [e for e in evs if not (e.get("a") and e["l"] < cut)]
     heat, co = _heat(state, t)
     used = {c for e in evs for c in e.get("c", []) if c in tx.COMPANIES} | set(co)
     hp = {h["id"]: h for h in state.get("health", [])}
@@ -105,8 +108,10 @@ def build(state: dict, t: dt.datetime, info: dict) -> dict:
                 co={c: dict(n=tx.COMPANIES[c]["zh"], a=co.get(c, 0)) for c in sorted(used, key=lambda c: -co.get(c, 0))}, region=REGION, lang=LANG,
                 stat=dict(events=len(evs), reports=sum(len(e["src"]) for e in evs), reports24=seen24, sources=len(src), ok=sum(s["ok"] for s in sources),
                           langs=len({s["lang"].split("-")[0] for s in src}), regions=len({s["region"] for s in src} - {"EU", "INT", "GLOBAL"}), raw=sum(e["lv"] == "raw" for e in evs)),
-                model=info.get("model", ""), src=sources, a4c=[dict(id=k, n=v[0], k=v[1], d=v[2]) for k, v in themes.AREAS.items()])
+                model=info.get("model", ""), src=sources, a4c=[dict(id=k, n=v[0], k=v[1], d=v[2]) for k, v in themes.AREAS.items()],
+                a4c_n=len(arch) + sum(1 for e in evs if e.get("a")), a4c_days=tx.WATCH.get("a4c_keep_days", 0))
     _records(data / "news.json", evs)
+    _records(data / "a4c.json", arch)
     save(data / "meta.json", meta)
     base = (os.environ.get("CHIP_SITE_URL") or "").rstrip("/")
     base = base + "/" if base else ""

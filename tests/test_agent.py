@@ -622,6 +622,62 @@ class AIForChips(unittest.TestCase):
                 build.SITE = old
 
 
+    def test_prune_keeps_longer(self):
+        st = fresh(*(art(i, f"t{i}", hours=24 * d) for i, d in ((1, 30), (2, 30), (3, 100), (4, 1))))
+        st["events"] = {f"e{i}": dict(id=f"e{i}", arts=[f"a{i}"], last=common.iso(T - dt.timedelta(days=d)), a4c=a) for i, d, a in ((1, 30, "design"), (2, 30, ""), (3, 100, "fab"), (4, 1, ""))}
+        for a in st["articles"].values():
+            a["ev"] = "e" + a["id"][1:]
+        editor.prune(st, T, 7, 90)
+        self.assertEqual((sorted(st["events"]), sorted(st["articles"])), (["e1", "e4"], ["a1", "a4"]))      # 这一栏留 90 天，其他 7 天
+
+    def test_old_events_in_own_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            old, build.SITE = build.SITE, Path(d)
+            try:
+                st = fresh(art(1, "Synopsys launches AI-driven EDA for chip verification", outlet="a.com"),
+                           art(2, "Cadence uses machine learning for chip placement and routing", outlet="b.com", hours=24 * 20),
+                           art(3, "TSMC raises 3nm wafer prices for 2027", outlet="c.com"))
+                m = FakeLLM()
+                m.on = False
+                editor.write(st, m, editor.triage(st, m, T, hours=24 * 30))
+                themes.tag(st, m)
+                build.build(st, T, {})
+                read = lambda f: json.loads((Path(d) / "data" / f).read_text())
+                self.assertEqual((sorted(e.get("a", "") for e in read("news.json")), [e["a"] for e in read("a4c.json")], read("meta.json")["a4c_n"]), (["", "design"], ["design"], 2))
+            finally:
+                build.SITE = old
+
+    def test_backfill(self):
+        posts = [dict(date_gmt=common.iso(T - dt.timedelta(days=d))[:-1], link=f"https://semiengineering.com/p{d}", title={"rendered": t}, excerpt={"rendered": f"<p>{x}</p>"})
+                 for d, t, x in ((3, "Agentic AI Speeds Up RTL Verification", "Machine learning closes coverage for chip design teams."),
+                                 (40, "AI-Driven OPC Cuts Mask Turnaround", "Deep learning lithography models for the fab."),
+                                 (50, "3nm Capacity Tightens at Foundries", "Wafer prices rise as AI demand grows."),
+                                 (200, "ML Placement For Old Nodes", "Machine learning placement for chip design."))]
+        paper = ('<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>http://arxiv.org/abs/2612.00001</id><published>' + common.iso(T - dt.timedelta(days=10)) +
+                 '</published><title>LLM Agents for Logic Synthesis</title><summary>We use large language models to tune logic synthesis.</summary>'
+                 '<link href="http://arxiv.org/abs/2612.00001" rel="alternate"/></entry></feed>')
+        asked = []
+        def get(u, headers=None, timeout=15):
+            asked.append(u)
+            return (200, {"X-WP-TotalPages": "1"}, json.dumps(posts).encode()) if "wp-json" in u else (200, {}, paper.encode())
+        srcs = [s for s in common.load(common.CONFIG / "sources.json") if s["id"] in ("semieng", themes.PAPERS)]
+        saved = themes.http_get, themes.allowed, themes.PAUSE
+        themes.http_get, themes.allowed, themes.PAUSE = get, lambda u: True, 0
+        try:
+            st, m = fresh(), FakeLLM()
+            m.on = False
+            self.assertEqual(themes.backfill(st, m, T, 90, srcs), 3)                    # 90 天以前的、不属于这一栏的都不收
+            self.assertEqual(sorted(e["a4c"] for e in st["events"].values()), ["design", "design", "fab"])
+            self.assertIn("after=" + (T - dt.timedelta(days=90)).strftime("%Y-%m-%dT%H"), asked[0])
+            self.assertTrue(any("max_results=300" in u for u in asked))
+            self.assertEqual(themes.backfill(st, m, T, 90, srcs), 0)                    # 再运行一次不会重复收
+            m2 = FakeLLM(lambda u: {"hits": [{"n": 1, "area": "fab"}]})
+            arts = [dict(id="x1", title="AI 光刻", excerpt=""), dict(id="x2", title="AI 布线", excerpt="")]
+            self.assertEqual(themes._pick(arts, m2), {"x1": "fab"})                    # 用模型时逐篇判断
+        finally:
+            themes.http_get, themes.allowed, themes.PAUSE = saved
+
+
 class Clustering(unittest.TestCase):
     def test_same_story_merges(self):
         filler = [art(100 + i, f"{w} announces unrelated product line {i} for market {w}", outlet=f"f{i}.com") for i, w in enumerate("alpha beta gamma delta omega sigma kappa lambda theta zeta".split())]

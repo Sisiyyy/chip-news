@@ -7,6 +7,7 @@
   python3 run.py --build         不采集，只用现有数据重新生成网站
   python3 run.py --digest        只重写当日导读，再重新生成网站
   python3 run.py --report        只写一份 GPU 研究报告，再重新生成网站
+  python3 run.py --a4c-backfill 90   补回 AI for Chips 最近 90 天的内容（只需运行一次）
   python3 run.py serve           在本机打开网站预览
 """
 from __future__ import annotations
@@ -63,14 +64,19 @@ def update(args) -> int:
     st = load_state()
     llm = LLM(cfg)
     log(f"开始更新；模型后端：{llm.backend}" + (f"（{llm.model}）" if llm.on else ""))
-    n_new, rep = 0, getattr(args, "report", False)
-    if (args.build or args.digest or rep) and st.get("updated"):
+    n_new, rep, back = 0, getattr(args, "report", False), getattr(args, "a4c_backfill", None)
+    keep = (tx.WATCH["keep_days"], tx.WATCH.get("a4c_keep_days", 0))
+    if (args.build or args.digest or rep or back) and st.get("updated"):
         t = from_iso(st["updated"])           # 只重建页面时，“更新时间”仍是上次采集的时间
     if args.digest:
         renew_digest(st, llm, t)
     if rep:
         reports.make(st, llm, t)
-    if not (args.build or args.digest or rep):
+    if back:
+        llm.budget *= 2.5                     # 一次性补回几个月的内容，花费上限放宽
+        themes.backfill(st, llm, t, min(back, max(keep)), load(CONFIG / "sources.json"))
+        editor.prune(st, t, *keep)            # 补回时顺带收进来、不属于这一栏的旧闻马上删掉，不出现在全部新闻里
+    if not (args.build or args.digest or rep or back):
         since = t - dt.timedelta(hours=args.hours or tx.WATCH["lookback_hours"])
         sources = load(CONFIG / "sources.json") + wechat.sources() + (xposts.sources() if llm.on and xposts.enabled() else [])
         arts, st["health"] = collect.collect(sources, st, since)
@@ -81,7 +87,7 @@ def update(args) -> int:
         n_new, st["updated"] = len(arts), iso(t)
         for a in arts:
             st["articles"][a["id"]] = a
-        editor.prune(st, t, tx.WATCH["keep_days"])
+        editor.prune(st, t, *keep)
         before = set(st["events"])
         touched = editor.triage(st, llm, t)
         save_state(st)         # 分步保存：中途退出，下次接着做，不重复花费
@@ -139,6 +145,7 @@ def main() -> int:
     p.add_argument("--build", action="store_true", help="只重新生成网站")
     p.add_argument("--digest", action="store_true", help="只重写导读")
     p.add_argument("--report", action="store_true", help="只写一份 GPU 研究报告")
+    p.add_argument("--a4c-backfill", type=int, metavar="天数", help="补回 AI for Chips 最近多少天的内容")
     p.add_argument("--hours", type=int, help="回看多少小时，默认取 config/watch.json")
     p.add_argument("--loop", type=int, metavar="分钟", help="每隔多少分钟更新一次")
     p.add_argument("--port", type=int, default=8787)

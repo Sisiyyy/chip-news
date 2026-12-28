@@ -7,7 +7,7 @@ const HOUR = 36e5, STEP = 60, LIMITS = [0, 1, 5, 10, 18, 30, 50];
 const TALL = ["memory", "cloud"], ROW = ["policy", "packaging", "capital", "research"];
 // 在 Claude 里以预览页打开时，地址是内部地址，也不提供 RSS
 const HOSTED = !!window.claude, PAGE = !HOSTED && /^https/.test(location.protocol) ? location.href.split("#")[0] : "";
-let M, E, byId = {}, track = {}, shown = STEP, lastFocus = null, listed = [];
+let M, E, A = [], byId = {}, track = {}, shown = STEP, lastFocus = null, listed = [], archived = false, pending = "";      // A：超过 7 天的 AI for Chips 事件
 const F = {k: "", c: "", r: "", h: "999", q: "", big: false, norum: false};
 
 // ---------- 时间一律按北京时间显示
@@ -81,12 +81,12 @@ function zones() {
 // ---------- AI for Chips：用 AI 设计、验证、制造和测试芯片，按方向分栏
 const a4cText = (e) => `${esc(near(e.f))}　${e.r ? "传闻　" : ""}${e.o > 1 ? e.o + " 家报道" : e.cf === "official" ? "官方信源" : "单一信源"}`;
 function aichips() {
-  const all = E.filter(e => e.a);
+  const all = E.filter(e => e.a).concat(A);
   if (!all.length || !M.a4c) return;
   $("#a4cz").innerHTML = M.a4c.map(a => {
-    const list = all.filter(e => e.a === a.id), best = [...list].sort((x, y) => y.sc - x.sc).slice(0, 5);
+    const list = all.filter(e => e.a === a.id), best = [...list].sort((x, y) => y.sc - x.sc).slice(0, 6);
     return `<div class="z w"><h3>${bd(a.k)}<span>${esc(a.n)}</span>${list.length ? `<button type="button" data-k="A4C:${a.id}">全部 ${list.length} 条</button>` : ""}</h3>` +
-      (best.map(e => `<a href="#${e.id}">${esc(e.t)}<small>${a4cText(e)}</small></a>`).join("") || '<p class="none">近几天没有这方面的报道。</p>') + "</div>";
+      (best.map(e => `<a href="#${e.id}">${esc(e.t)}<small>${a4cText(e)}</small></a>`).join("") || '<p class="none">最近没有这方面的报道。</p>') + "</div>";
   }).join("");
   $("#a4c").hidden = false;
 }
@@ -123,11 +123,11 @@ function feed() {
   pool.forEach(e => n[e.k] = (n[e.k] || 0) + 1);
   const gn = M.tracks.filter(t => t.g).reduce((s, t) => s + (n[t.id] || 0), 0);
   const b = (k, name, c) => `<button type="button" data-k="${k}" aria-pressed="${F.k === k}">${ic(k === "" ? "all" : k === "GPU" ? "gpu" : k === "A4C" ? "eda" : k)}<em>${esc(name)}</em><span>${c}</span></button>`;
-  const an = pool.filter(e => e.a).length;
+  const an = pool.filter(e => e.a).length + A.filter(e => match(e, true)).length;      // AI for Chips 保留更久，单独计数
   const keep = $("#tracks").scrollLeft;
   $("#tracks").innerHTML = b("", "全部", pool.length) + b("GPU", "GPU 与算力合集", gn) + (an ? b("A4C", "AI for Chips", an) : "") + "<hr>" + M.tracks.filter(t => t.g).map(t => b(t.id, t.n, n[t.id] || 0)).join("") + "<hr>" + M.tracks.filter(t => !t.g).map(t => b(t.id, t.n, n[t.id] || 0)).join("");
   $("#tracks").scrollLeft = keep;
-  listed = E.filter(e => match(e));
+  listed = F.k.startsWith("A4C") ? E.concat(A).filter(e => match(e)).sort((x, y) => (y.f > x.f) - (y.f < x.f)) : E.filter(e => match(e));
   let html = "", day = "";
   for (const e of listed.slice(0, shown)) {
     if (dkey(e.f) !== day) { day = dkey(e.f); html += `<h3 class="day">${md(e.f)} ${wk(e.f)}</h3>`; }
@@ -191,7 +191,7 @@ function hide() {
 function close() { const y = scrollY; hide(); if (/^#(e\d|d-)/.test(location.hash)) { history.replaceState(null, "", "#all"); scrollTo(0, y); } }
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
-  if (/^e\d{4}-/.test(h)) return byId[h] ? open(byId[h]) : gone();
+  if (/^e\d{4}-/.test(h)) return byId[h] ? open(byId[h]) : archived ? gone() : void (pending = h);      // 可能是较早的 AI for Chips 事件，等它载入
   if (/^d-20\d\d-\d\d-\d\d$/.test(h)) return openDay(h.slice(2));
   hide();
   if (/^t-/.test(h) && track[h.slice(2)]) go({k: h.slice(2)});
@@ -249,6 +249,7 @@ addEventListener("claude:export", ev => ev.detail.setRows("#list", E.map(e => ({
 // ---------- 启动
 const get = async u => { const r = await fetch(u, {cache: "no-cache"}); if (!r.ok) throw Error(r.status); return r.json(); };
 async function boot(saved) {
+  const arch = get("data/a4c.json").catch(() => []);
   try {
     [M, E] = await Promise.all([get("data/meta.json"), get("data/news.json")]);
   } catch {
@@ -262,6 +263,13 @@ async function boot(saved) {
   if (saved && saved.F) Object.assign(F, saved.F);
   if (HOSTED) $("#rss").remove();
   hero(); tops(); band(); zones(); aichips(); controls(); sync(); feed(); route();
+  arch.then(list => {                            // 较早的 AI for Chips 事件晚一步载入，不耽误首屏
+    A = (Array.isArray(list) ? list : []).filter(e => !byId[e.id]);
+    A.forEach(e => byId[e.id] = e);
+    archived = true;
+    if (A.length) { aichips(); feed(); }
+    if (pending) { pending = ""; route(); }
+  });
   get("data/reports.json").then(reports).catch(() => {});      // 还没有报告时这一栏不显示
   setInterval(async () => {                      // 页面开着时，每 10 分钟看一眼有没有新一期
     if (document.hidden) return;

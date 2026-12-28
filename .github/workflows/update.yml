@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "17 */2 * * *"     # 每 2 小时一次；想每小时一次就改成 "17 * * * *"，费用也会增加
   workflow_dispatch:           # 也可以在 Actions 页面手动运行
+    inputs:
+      a4c_backfill:
+        description: "补回 AI for Chips 最近多少天的内容，例如 90（只需运行一次；留空就是普通更新）"
+        required: false
+        default: ""
 
 permissions: {}
 
@@ -14,7 +19,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     permissions:
       contents: write          # 保存新闻库到 data 分支
       pages: read
@@ -45,6 +50,7 @@ jobs:
 
       - name: 采集、编辑、建站
         id: news
+        timeout-minutes: 45     # 超时算失败而不是取消，下一步照样保存已经写好的稿子
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -52,7 +58,8 @@ jobs:
           CHIP_LLM_BACKEND: ${{ env.BACKEND }}
           CHIP_LLM_MODEL: ${{ vars.CHIP_LLM_MODEL }}
           CHIP_SITE_URL: ${{ steps.pages.outputs.base_url }}
-        run: python3 run.py
+          A4C_BACKFILL: ${{ inputs.a4c_backfill }}
+        run: python3 run.py ${A4C_BACKFILL:+--a4c-backfill "$A4C_BACKFILL"}
 
       - name: 保存新闻库            # 上一步中途出错也保存，已经写好的稿子不用重复付费
         if: ${{ !cancelled() && steps.news.conclusion != 'skipped' }}

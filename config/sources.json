@@ -2608,6 +2608,28 @@
   "weight": 1
  },
  {
+  "id": "siemens-calibre",
+  "name": "西门子 EDA·Calibre 博客",
+  "url": "https://blogs.sw.siemens.com/calibre/feed/",
+  "lang": "en",
+  "region": "US",
+  "kind": "official",
+  "core": true,
+  "weight": 1,
+  "wide": true
+ },
+ {
+  "id": "siemens-verif",
+  "name": "西门子 EDA·验证博客",
+  "url": "https://blogs.sw.siemens.com/verificationhorizons/feed/",
+  "lang": "en",
+  "region": "US",
+  "kind": "official",
+  "core": true,
+  "weight": 1,
+  "wide": true
+ },
+ {
   "id": "deepmind",
   "name": "Google DeepMind 博客",
   "url": "https://deepmind.google/blog/rss.xml",
