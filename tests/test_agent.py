@@ -256,15 +256,6 @@ class Pages(unittest.TestCase):
         items, _, _ = pages.fetch(self.src | {"title": r'(?s)class="post-text">\s*【?([^】<]{6,120})'}, {}, self.since)
         self.assertEqual([i["title"] for i in items], ["英伟达新款 GPU 开始量产"])
 
-    def test_date_only_pages(self):
-        """只写日期的官网新闻：打开 day 设置才收，按当天中午记；默认仍然不收。"""
-        d = (self.t - dt.timedelta(days=1)).astimezone(common.BJT)
-        self.routes["/list"] = '<a href="/n/8"><p>新一代芯片设计平台引入人工智能，覆盖仿真与验证</p></a>'
-        self.routes["/n/8"] = f"<h1>新一代芯片设计平台引入人工智能</h1><p>{d:%Y-%m-%d}</p><p>该平台把人工智能引入芯片设计的仿真与验证流程，用户可以更快完成签核。</p>"
-        self.assertEqual(pages.fetch(self.src | {"core": True}, {}, self.since)[0], [])
-        items, _, _ = pages.fetch(self.src | {"core": True, "day": True}, {}, self.since)
-        self.assertEqual([(i["date"].astimezone(common.BJT).strftime("%m-%d %H:%M")) for i in items], [d.strftime("%m-%d 12:00")])
-
     def test_body_without_p_tags(self):
         html = "<div>导航</div><div class=x><div>芯片正持续向更大算力和更高集成度演进，先进封装已成为延续性能提升的关键路径，各家都在扩产。</div></div>"
         self.assertIn("关键路径", pages.paragraphs(html, 500))

@@ -2598,19 +2598,6 @@
   "wide": true
  },
  {
-  "id": "primarius",
-  "name": "概伦电子",
-  "url": "https://www.primarius-tech.com/aboutus/news.html",
-  "lang": "zh",
-  "region": "CN",
-  "kind": "official",
-  "core": true,
-  "weight": 2,
-  "page": "/aboutus/news/[\\w-]+\\.html$",
-  "tz": "+08:00",
-  "day": true
- },
- {
   "id": "eejournal",
   "name": "EE Journal",
   "url": "https://www.eejournal.com/feed/",
